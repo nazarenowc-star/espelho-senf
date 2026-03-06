@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ESPELHO SENF • Sistema Oficial</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --primary: #1a56db;
+    --secondary: #6b7280;
+    --success: #059669;
+    --warning: #d97706;
+    --danger: #dc2626;
+  }
+  
+  body {
+    background: #f8fafc;
+    color: #1f2937;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+  }
+  
+  .app-container {
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  
+  .header-bar {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  
+  .app-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 4px;
+  }
+  
+  .app-subtitle {
+    color: #6b7280;
+    font-size: 0.9rem;
+  }
+  
+  .status-badge {
+    background: #10b981;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  
+  .nav-pills .nav-link {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    color: #4b5563;
+    border: 1px solid #e5e7eb;
+    margin-right: 8px;
+    background: white;
+  }
+  
+  .nav-pills .nav-link.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 4px 8px rgba(26, 86, 219, 0.2);
+  }
+  
+  .btn {
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 600;
+  }
+  
+  .btn-primary {
+    background: var(--primary);
+    border: none;
+  }
+  
+  .btn-success {
+    background: var(--success);
+    border: none;
+  }
+  
+  /* ===== ESPELHO SENF ===== */
+  .espelho-container {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  
+  #sheetContainer {
+    overflow: auto;
+    max-height: 75vh;
+    background: white;
+    border-radius: 8px;
+    border: 2px solid #e5e7eb;
+  }
+  
+  #sheetTable {
+    border-collapse: collapse;
+    width: max-content;
+    background: white;
+    color: #111827;
+    font-family: 'Courier New', monospace;
+    font-size: 12.5px !important;
+  }
+  
+  #sheetTable td {
+    padding: 8px 10px;
+    min-width: 55px;
+    border: 1px solid #d1d5db !important;
+    position: relative;
+    font-weight: 500;
+  }
+  
+  #sheetTable input.cell-input {
+    width: 100%;
+    min-width: 50px;
+    box-sizing: border-box;
+    border: 2px solid var(--primary);
+    background: rgba(26, 86, 219, 0.05);
+    padding: 6px 8px;
+    text-align: center;
+    font: inherit;
+    outline: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  
+  #sheetTable td[data-editable="1"] {
+    background: #ffffe0 !important;
+    outline: 2px solid #fbbf24;
+    outline-offset: -1px;
+  }
+  
+  #sheetTable td[data-formula] {
+    background: #f0f9ff !important;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  
+  /* ===== DASHBOARD ===== */
+  .kpi-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+  }
+  
+  .kpi-label {
+    color: #6b7280;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  
+  .kpi-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #111827;
+  }
+  
+  /* ===== TABELAS ===== */
+  .data-table {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+  }
+  
+  .data-table thead th {
+    background: #f9fafb;
+    border-bottom: 2px solid var(--primary);
+    padding: 14px;
+    font-weight: 700;
+    color: #374151;
+    font-size: 0.85rem;
+  }
+  
+  .data-table tbody td {
+    padding: 12px;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+  }
+  
+  .data-table tbody tr:hover {
+    background: #f9fafb;
+  }
+  
+  /* ===== FILTROS ===== */
+  .filter-box {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e5e7eb;
+  }
+  
+  .form-control, .form-select {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  
+  /* ===== PRINT ===== */
+  @media print {
+    @page { size: A4; margin: 10mm }
+    body { background: white !important; color: black !important; font-size: 11pt !important; }
+    .no-print { display: none !important; }
+    .app-container { max-width: none; margin: 0; padding: 0; }
+    #sheetContainer { overflow: visible !important; max-height: none !important; border: none !important; }
+    #sheetTable { transform: scale(0.95); transform-origin: top left; }
+    #sheetTable td { font-size: 10pt !important; padding: 6px !important; }
+    .espelho-container { border: none !important; box-shadow: none !important; padding: 0 !important; }
+  }
+
+
+  /* ===== IMPRESSAO / PDF A4 (1 PAGINA) ===== */
+  @page { size: A4; margin: 8mm; }
+
+  @media print {
+    body { background: #ffffff !important; }
+    .no-print { display: none !important; }
+    .app-container { max-width: none !important; padding: 0 !important; }
+    .header-bar { border: none !important; box-shadow: none !important; margin-bottom: 8mm !important; }
+    .espelho-container { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+    #sheetContainerChegada, #sheetContainerSaida, #sheetContainer { overflow: visible !important; max-height: none !important; border: none !important; }
+    #sheetTableChegada, #sheetTableSaida, #sheetTable { transform: scale(0.92); transform-origin: top left; }
+    table { page-break-inside: avoid; }
+  }
+
+
+  /* ===== ABA 6 - SOLICITAÇÃO NF (ORIGINAL - PAPEL) ===== */
+  #nfOriginalWrap{ display:flex; flex-direction:column; gap:10px; }
+  #nfOriginalActions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-start; }
+  #nfOriginalPaper{
+    background:#ffffff; color:#000;
+    border:1px solid #000; border-radius:8px; overflow:hidden;
+    width:100%; max-width: 900px; margin:0 auto;
+  }
+  #nfOriginalPaper table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    font-family:'Courier New', monospace;
+    font-size:11px;
+  }
+  #nfOriginalPaper td, #nfOriginalPaper th{ border:1px solid #000; padding:4px 6px; vertical-align:top; }
+  #nfOriginalPaper .center{text-align:center}
+  #nfOriginalPaper .right{text-align:right}
+  #nfOriginalPaper .bold{font-weight:800}
+  #nfOriginalPaper .title{font-weight:900; font-size:14px; text-align:center; padding:10px 6px;}
+  #nfOriginalPaper .section{font-weight:900; text-align:center; background:#f2f2f2;}
+  #nfOriginalPaper .yellow{ background:#fff3a6; font-weight:900; }
+  #nfOriginalPaper .small{font-size:10px}
+  #nfOriginalPaper .big{font-size:12px}
+  #nfOriginalPaper .pad8{padding:8px 6px}
+  #nfOriginalPaper .checkline{display:flex; gap:6px; align-items:flex-start}
+  #nfOriginalPaper .box{width:14px; height:14px; border:1px solid #000; display:inline-flex; align-items:center; justify-content:center; font-weight:900; font-size:11px}
+  #nfOriginalPaper .x{background:#fff3a6}
+  #nfOriginalPaper .obs{white-space:pre-line; line-height:1.25; min-height:48px;}
+  @media print {
+    @page { size: A4; margin: 8mm; }
+    body { background:#ffffff !important; color:#000 !important; }
+    .no-print { display:none !important; }
+    #nfOriginalActions{display:none !important;}
+    #nfOriginalPaper{border:none !important; border-radius:0 !important; max-width:none !important;}
+  }
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+</head>
+<body>
+<div class="app-container">
+  <!-- HEADER -->
+  <div class="header-bar">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h1 class="app-title">ESPELHO SENF OFICIAL</h1>
+        <p class="app-subtitle">Sistema de Controle e Espelhamento de Notas Fiscais</p>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-primary" id="btnSalvarRegistro">
+            <i class="bi bi-floppy"></i> Salvar Viagem
+          </button>
+          <button class="btn btn-outline-secondary" id="btnNovoEspelho">
+            <i class="bi bi-file-earmark-plus"></i> Novo Espelho
+          </button>
+          <button class="btn btn-outline-secondary" id="btnPrintEspelho">
+            <i class="bi bi-printer"></i> Imprimir
+          </button>
+          <span class="status-badge d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle"></i>
+            <span id="storageStatus">Salvando...</span>
+          </span>
+        </div>
+        <small class="text-muted">Última atualização: <span id="lastUpdate">Agora</span></small>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <ul class="nav nav-pills mb-4 no-print" id="tabs" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabEspelhoChegada">
+        <i class="bi bi-box-arrow-in-down"></i> 1) Espelho de Chegada
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabEspelhoSaida">
+        <i class="bi bi-box-arrow-up-right"></i> 2) Espelho de Saída
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabDashboard">
+        <i class="bi bi-graph-up"></i> 3) Dashboard
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRelatorio">
+        <i class="bi bi-file-earmark-text"></i> 4) Relatório
+      </button>
+    </li>
+
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabNFOriginal">
+        <i class="bi bi-file-earmark-spreadsheet"></i> 6) Solicitação NF (Original)
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabBanco">
+        <i class="bi bi-database"></i> 5) Banco de Notas
+      </button>
+    </li>
+  </ul>
+
+  <!-- CONTEÚDO DAS TABS -->
+  <div class="tab-content">
+    <!-- ABA: ESPELHO CHEGADA -->
+    <div class="tab-pane fade show active" id="tabEspelhoChegada" role="tabpanel">
+      <div class="espelho-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h3 class="h4 mb-1"><i class="bi bi-box-arrow-in-down text-primary"></i> Espelho de Chegada (NF de origem)</h3>
+            <p class="text-muted mb-0">Preencha os campos em amarelo do espelho de CHEGADA - o sistema salva automaticamente</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-primary" id="btnRecalcularChegada">
+              <i class="bi bi-calculator"></i> Recalcular
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+              <i class="bi bi-printer"></i> Imprimir Direto
+            </button>
+          </div>
+        </div>
+        
+        <!-- ESPELHO SENF FIEL AO ORIGINAL -->
+        <div id="sheetContainerChegada">
+          <div id="sheetAreaChegada" class="print-area">
+            <table id="sheetTableChegada">
+              <colgroup>
+                <col style="width:10px"><col style="width:100px"><col style="width:55px">
+                <col style="width:45px"><col style="width:60px"><col style="width:80px">
+                <col style="width:100px"><col style="width:100px"><col style="width:110px">
+                <col style="width:80px"><col style="width:90px"><col style="width:85px">
+                <col style="width:105px">
+              </colgroup>
+              <tbody>
+                <!-- Cabeçalho -->
+                <tr><td data-addr="A1"></td><td data-addr="B1"></td><td data-addr="C1"></td><td data-addr="D1"></td><td data-addr="E1"></td><td data-addr="F1"></td><td data-addr="G1"></td><td data-addr="H1"></td><td data-addr="I1"></td><td data-addr="J1"></td><td data-addr="K1"></td><td data-addr="L1"></td><td data-addr="M1"></td></tr>
+                <tr><td data-addr="A2"></td><td rowspan="3" colspan="12" data-addr="B2" style="border:1px solid #000;font-weight:700;font-size:14px;text-align:center;vertical-align:middle">SOLICITAÇÃO DE EMISSÃO DE NOTA FISCAL</td></tr>
+                <tr><td data-addr="A3"></td></tr>
+                <tr><td data-addr="A4"></td></tr>
+                
+                <!-- Dados do Destinatário -->
+                <tr><td data-addr="A6"></td><td colspan="12" data-addr="B6" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">DESTINATÁRIO</td></tr>
+                <tr><td data-addr="A7"></td><td colspan="8" data-addr="B7" style="border:1px solid #000;font-size:7px;text-align:left;vertical-align:top">Nome / Razão Social</td><td colspan="2" data-addr="J7" style="border:1px solid #000;font-size:7px;text-align:center;vertical-align:top">Código Fornecedor</td><td colspan="2" data-addr="L7" style="border:1px solid #000;font-size:7px;text-align:center;vertical-align:top">Nº  Pedido / Req. Compra</td></tr>
+                <tr><td data-addr="A8"></td><td colspan="8" data-addr="B8" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:left">ORICA BRASIL LTDA</td><td colspan="2" data-addr="J8" style="border-right:1px solid #000;border-bottom:1px solid #000;font-weight:700;font-size:10px;text-align:center">11887</td><td colspan="2" data-addr="L8" data-editable="1" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:center;background:#FFFF00"><input class="cell-input" type="text" value="8500392543" /></td></tr>
+                
+                <!-- Campos EDITÁVEIS principais -->
+                <tr><td data-addr="A15"></td>
+                  <td colspan="2" data-addr="B15" style="border:1px solid #000;font-size:10px;text-align:center">338703</td>
+                  <td data-addr="D15" style="border:1px solid #000;font-size:9px;text-align:center">KG</td>
+                  <td data-addr="E15" data-editable="1" style="border:1px solid #000;font-size:10px;text-align:center;background:#FFFF00">
+                    <input class="cell-input" type="number" value="570" step="0.01" />
+                  </td>
+                  <td colspan="4" data-addr="F15" style="border:1px solid #000;font-size:8px;text-align:left">Fortis™;ADVANTAGE;AN EMULSION</td>
+                  <td colspan="2" data-addr="J15" data-editable="1" style="border:1px solid #000;font-size:10px;text-align:center;background:#FFFF00">
+                    <input class="cell-input" type="number" value="3.82" step="0.01" />
+                  </td>
+                  <td colspan="2" data-addr="L15" data-formula="=E15*J15" style="border:1px solid #000;font-size:10px;text-align:center;font-weight:700;color:#1a56db">2.177,40</td>
+                </tr>
+                
+                <!-- Total -->
+                <tr><td data-addr="A35"></td>
+                  <td colspan="2" data-addr="B35" style="border:1px solid #000;font-size:11px;text-align:center"></td>
+                  <td data-addr="D35" style="border:1px solid #000;font-size:11px;text-align:center"></td>
+                  <td data-addr="E35" style="border:1px solid #000;font-size:11px;text-align:center"></td>
+                  <td colspan="4" data-addr="F35" style="border:1px solid #000;font-size:11px;text-align:left"></td>
+                  <td colspan="2" data-addr="J35" style="border:1px solid #000;font-size:8px;text-align:center"></td>
+                  <td colspan="2" data-addr="L35" data-formula="=SUM(L15:M34)" style="border:1px solid #000;font-size:9px;text-align:center;font-weight:700">2.177,40</td>
+                </tr>
+                
+                <!-- Natureza da Operação -->
+                <tr><td data-addr="A52"></td>
+                  <td data-addr="B52" style="border-left:1px solid #000;font-size:10px">(   ) Remessa para recuperação em garantia</td>
+                  <td data-addr="C52" style="font-size:10px"></td>
+                  <td data-addr="D52" style="font-size:10px"></td>
+                  <td data-addr="E52" style="font-size:10px"></td>
+                  <td data-addr="F52" style="font-size:10px"></td>
+                  <td data-addr="G52" style="font-size:11px"></td>
+                  <td data-addr="H52" style="font-size:11px">( X ) Devolução : Informar nº da Nota Fiscal de origem</td>
+                  <td data-addr="I52" style="font-size:11px"></td>
+                  <td data-addr="J52" style="font-size:11px"></td>
+                  <td data-addr="K52" style="font-size:11px"></td>
+                  <td data-addr="L52" data-editable="1" style="font-size:11px;background:#FFFF00">
+                    <input class="cell-input" type="text" value="NF - 92.141" />
+                  </td>
+                  <td data-addr="M52" style="border-right:1px solid #000;font-size:11px"></td>
+                </tr>
+                
+                <!-- Solicitante -->
+                <tr><td data-addr="A65"></td>
+                  <td colspan="4" data-addr="B65" style="border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:12px;text-align:center">Rodrigo Hermes de Aquino</td>
+                  <td colspan="2" data-addr="F65" style="border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:center">123859</td>
+                  <td colspan="2" data-addr="H65" data-editable="1" data-type="date" style="border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:center;background:#FFFF00">
+                    <input class="cell-input date-input" type="date" value="2025-08-15" />
+                  </td>
+                  <td colspan="4" data-addr="J65" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-size:11px;text-align:center"></td>
+                </tr>
+                
+                <!-- Transportador -->
+                <tr><td data-addr="A58"></td>
+                  <td colspan="7" data-addr="B58" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:left">ORICA BRASIL LTDA</td>
+                  <td colspan="2" data-addr="I58" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:11px;text-align:center">
+                    <input class="cell-input" type="text" value="GAF 8H34" data-editable="1" style="background:#FFFF00;font-size:10px" />
+                  </td>
+                  <td data-addr="K58" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:11px;text-align:center">SP</td>
+                  <td colspan="2" data-addr="L58" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:11px;text-align:center">31.056.708/0003-50</td>
+                </tr>
+                
+                <!-- Pesos -->
+                <tr><td data-addr="A62"></td>
+                  <td colspan="2" data-addr="B62" style="border:1px solid #000;font-weight:700;font-size:10px;text-align:center">1</td>
+                  <td colspan="2" data-addr="D62" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">Volume</td>
+                  <td colspan="2" data-addr="F62" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">ORICA</td>
+                  <td colspan="2" data-addr="H62" style="border:1px solid #000;font-size:11px;text-align:center"></td>
+                  <td colspan="2" data-addr="J62" data-formula="=E15" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">570</td>
+                  <td colspan="2" data-addr="L62" data-formula="=J62" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">570</td>
+                </tr>
+                
+                <!-- Rodapé -->
+                <tr><td data-addr="A74"></td><td colspan="12" data-addr="B74" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center"> ===&gt;    Qualquer dúvida ligue para a Gerência Tributária da sua Unidade    &lt;===</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- RESUMO RÁPIDO -->
+        <div class="mt-4 p-3 rounded-3" style="background:#f0f9ff;border:1px solid #bae6fd;">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <div class="text-center">
+                <div class="text-muted small">QUANTIDADE</div>
+                <div class="h4 fw-bold" id="currentQtdChegada">570</div>
+                <div class="small text-muted">Unidades</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <div class="text-muted small">VALOR TOTAL</div>
+                <div class="h4 fw-bold text-success" id="currentTotalChegada">R$ 2.177,40</div>
+                <div class="small text-muted">Nota Fiscal</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <div class="text-muted small">PESO TRANSPORTADO</div>
+                <div class="h4 fw-bold" id="currentPesoChegada">570 kg</div>
+                <div class="small text-muted">Bruto/Líquido</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <div class="text-muted small">PLACA</div>
+                <div class="h4 fw-bold" id="currentPlacaChegada">GAF 8H34</div>
+                <div class="small text-muted">Veículo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      
+      </div>
+    </div>
+
+    <!-- ABA: ESPELHO SAIDA -->
+    <div class="tab-pane fade " id="tabEspelhoSaida" role="tabpanel">
+      <div class="espelho-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h3 class="h4 mb-1"><i class="bi bi-box-arrow-up-right text-danger"></i> Espelho de Saída (NF emitida)</h3>
+            <p class="text-muted mb-0">Preencha os campos em amarelo do espelho de SAÍDA - o sistema salva automaticamente</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-primary" id="btnRecalcularSaida">
+              <i class="bi bi-calculator"></i> Recalcular
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+              <i class="bi bi-printer"></i> Imprimir Direto
+            </button>
+          </div>
+        </div>
+        
+        <!-- ESPELHO SENF FIEL AO ORIGINAL -->
+        <div id="sheetContainerSaida">
+          <div id="sheetAreaSaida" class="print-area">
+            <table id="sheetTableSaida">
+              <colgroup>
+                <col style="width:10px"><col style="width:100px"><col style="width:55px">
+                <col style="width:45px"><col style="width:60px"><col style="width:80px">
+                <col style="width:100px"><col style="width:100px"><col style="width:110px">
+                <col style="width:80px"><col style="width:90px"><col style="width:85px">
+                <col style="width:105px">
+              </colgroup>
+              <tbody>
+                <!-- Cabeçalho -->
+                <tr><td data-addr="A1"></td><td data-addr="B1"></td><td data-addr="C1"></td><td data-addr="D1"></td><td data-addr="E1"></td><td data-addr="F1"></td><td data-addr="G1"></td><td data-addr="H1"></td><td data-addr="I1"></td><td data-addr="J1"></td><td data-addr="K1"></td><td data-addr="L1"></td><td data-addr="M1"></td></tr>
+                <tr><td data-addr="A2"></td><td rowspan="3" colspan="12" data-addr="B2" style="border:1px solid #000;font-weight:700;font-size:14px;text-align:center;vertical-align:middle">SOLICITAÇÃO DE EMISSÃO DE NOTA FISCAL</td></tr>
+                <tr><td data-addr="A3"></td></tr>
+                <tr><td data-addr="A4"></td></tr>
+                
+                <!-- Dados do Destinatário -->
+                <tr><td data-addr="A6"></td><td colspan="12" data-addr="B6" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">DESTINATÁRIO</td></tr>
+                <tr><td data-addr="A7"></td><td colspan="8" data-addr="B7" style="border:1px solid #000;font-size:7px;text-align:left;vertical-align:top">Nome / Razão Social</td><td colspan="2" data-addr="J7" style="border:1px solid #000;font-size:7px;text-align:center;vertical-align:top">Código Fornecedor</td><td colspan="2" data-addr="L7" style="border:1px solid #000;font-size:7px;text-align:center;vertical-align:top">Nº  Pedido / Req. Compra</td></tr>
+                <tr><td data-addr="A8"></td><td colspan="8" data-addr="B8" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:left">ORICA BRASIL LTDA</td><td colspan="2" data-addr="J8" style="border-right:1px solid #000;border-bottom:1px solid #000;font-weight:700;font-size:10px;text-align:center">11887</td><td colspan="2" data-addr="L8" data-editable="1" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:center;background:#FFFF00"><input class="cell-input" type="text" value="8500392543" /></td></tr>
+                
+                <!-- Campos EDITÁVEIS principais -->
+                <tr><td data-addr="A15"></td>
+                  <td colspan="2" data-addr="B15" style="border:1px solid #000;font-size:10px;text-align:center">338703</td>
+                  <td data-addr="D15" style="border:1px solid #000;font-size:9px;text-align:center">KG</td>
+                  <td data-addr="E15" data-editable="1" style="border:1px solid #000;font-size:10px;text-align:center;background:#FFFF00">
+                    <input class="cell-input" type="number" value="570" step="0.01" />
+                  </td>
+                  <td colspan="4" data-addr="F15" style="border:1px solid #000;font-size:8px;text-align:left">Fortis™;ADVANTAGE;AN EMULSION</td>
+                  <td colspan="2" data-addr="J15" data-editable="1" style="border:1px solid #000;font-size:10px;text-align:center;background:#FFFF00">
+                    <input class="cell-input" type="number" value="3.82" step="0.01" />
+                  </td>
+                  <td colspan="2" data-addr="L15" data-formula="=E15*J15" style="border:1px solid #000;font-size:10px;text-align:center;font-weight:700;color:#1a56db">2.177,40</td>
+                </tr>
+                
+                <!-- Total -->
+                <tr><td data-addr="A35"></td>
+                  <td colspan="2" data-addr="B35" style="border:1px solid #000;font-size:11px;text-align:center"></td>
+                  <td data-addr="D35" style="border:1px solid #000;font-size:11px;text-align:center"></td>
+                  <td data-addr="E35" style="border:1px solid #000;font-size:11px;text-align:center"></td>
+                  <td colspan="4" data-addr="F35" style="border:1px solid #000;font-size:11px;text-align:left"></td>
+                  <td colspan="2" data-addr="J35" style="border:1px solid #000;font-size:8px;text-align:center"></td>
+                  <td colspan="2" data-addr="L35" data-formula="=SUM(L15:M34)" style="border:1px solid #000;font-size:9px;text-align:center;font-weight:700">2.177,40</td>
+                </tr>
+                
+                <!-- Natureza da Operação -->
+                <tr><td data-addr="A52"></td>
+                  <td data-addr="B52" style="border-left:1px solid #000;font-size:10px">(   ) Remessa para recuperação em garantia</td>
+                  <td data-addr="C52" style="font-size:10px"></td>
+                  <td data-addr="D52" style="font-size:10px"></td>
+                  <td data-addr="E52" style="font-size:10px"></td>
+                  <td data-addr="F52" style="font-size:10px"></td>
+                  <td data-addr="G52" style="font-size:11px"></td>
+                  <td data-addr="H52" style="font-size:11px">( X ) Devolução : Informar nº da Nota Fiscal de origem</td>
+                  <td data-addr="I52" style="font-size:11px"></td>
+                  <td data-addr="J52" style="font-size:11px"></td>
+                  <td data-addr="K52" style="font-size:11px"></td>
+                  <td data-addr="L52" data-editable="1" style="font-size:11px;background:#FFFF00">
+                    <input class="cell-input" type="text" value="NF - 92.141" />
+                  </td>
+                  <td data-addr="M52" style="border-right:1px solid #000;font-size:11px"></td>
+                </tr>
+                
+                <!-- Solicitante -->
+                <tr><td data-addr="A65"></td>
+                  <td colspan="4" data-addr="B65" style="border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:12px;text-align:center">Rodrigo Hermes de Aquino</td>
+                  <td colspan="2" data-addr="F65" style="border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:center">123859</td>
+                  <td colspan="2" data-addr="H65" data-editable="1" data-type="date" style="border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:center;background:#FFFF00">
+                    <input class="cell-input date-input" type="date" value="2025-08-15" />
+                  </td>
+                  <td colspan="4" data-addr="J65" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-size:11px;text-align:center"></td>
+                </tr>
+                
+                <!-- Transportador -->
+                <tr><td data-addr="A58"></td>
+                  <td colspan="7" data-addr="B58" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:10px;text-align:left">ORICA BRASIL LTDA</td>
+                  <td colspan="2" data-addr="I58" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:11px;text-align:center">
+                    <input class="cell-input" type="text" value="GAF 8H34" data-editable="1" style="background:#FFFF00;font-size:10px" />
+                  </td>
+                  <td data-addr="K58" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:11px;text-align:center">SP</td>
+                  <td colspan="2" data-addr="L58" style="border-right:1px solid #000;border-bottom:1px solid #000;border-left:1px solid #000;font-weight:700;font-size:11px;text-align:center">31.056.708/0003-50</td>
+                </tr>
+                
+                <!-- Pesos -->
+                <tr><td data-addr="A62"></td>
+                  <td colspan="2" data-addr="B62" style="border:1px solid #000;font-weight:700;font-size:10px;text-align:center">1</td>
+                  <td colspan="2" data-addr="D62" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">Volume</td>
+                  <td colspan="2" data-addr="F62" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">ORICA</td>
+                  <td colspan="2" data-addr="H62" style="border:1px solid #000;font-size:11px;text-align:center"></td>
+                  <td colspan="2" data-addr="J62" data-formula="=E15" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">570</td>
+                  <td colspan="2" data-addr="L62" data-formula="=J62" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center">570</td>
+                </tr>
+                
+                <!-- Rodapé -->
+                <tr><td data-addr="A74"></td><td colspan="12" data-addr="B74" style="border:1px solid #000;font-weight:700;font-size:11px;text-align:center"> ===&gt;    Qualquer dúvida ligue para a Gerência Tributária da sua Unidade    &lt;===</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- RESUMO RÁPIDO -->
+        <div class="mt-4 p-3 rounded-3" style="background:#f0f9ff;border:1px solid #bae6fd;">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <div class="text-center">
+                <div class="text-muted small">QUANTIDADE</div>
+                <div class="h4 fw-bold" id="currentQtdSaida">570</div>
+                <div class="small text-muted">Unidades</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <div class="text-muted small">VALOR TOTAL</div>
+                <div class="h4 fw-bold text-success" id="currentTotalSaida">R$ 2.177,40</div>
+                <div class="small text-muted">Nota Fiscal</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <div class="text-muted small">PESO TRANSPORTADO</div>
+                <div class="h4 fw-bold" id="currentPesoSaida">570 kg</div>
+                <div class="small text-muted">Bruto/Líquido</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center">
+                <div class="text-muted small">PLACA</div>
+                <div class="h4 fw-bold" id="currentPlacaSaida">GAF 8H34</div>
+                <div class="small text-muted">Veículo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      
+      </div>
+    </div>
+
+    <!-- ABA 3: DASHBOARD -->
+    <div class="tab-pane fade" id="tabDashboard" role="tabpanel">
+      <div class="espelho-container">
+        <h4 class="mb-4"><i class="bi bi-graph-up text-primary"></i> Dashboard de Controle</h4>
+
+        <!-- Filtro do Dashboard (consultas futuras) -->
+        <div class="card mb-3">
+          <div class="card-body py-2">
+            <div class="row g-2 align-items-end">
+              <div class="col-6 col-md-2">
+                <label class="form-label small mb-1">Data (de)</label>
+                <input type="date" class="form-control form-control-sm" id="dDataDe">
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="form-label small mb-1">Data (até)</label>
+                <input type="date" class="form-control form-control-sm" id="dDataAte">
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small mb-1">Placa</label>
+                <input type="text" class="form-control form-control-sm" id="dPlaca" placeholder="ex: GAF 8H34">
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small mb-1">NF</label>
+                <input type="text" class="form-control form-control-sm" id="dNF" placeholder="ex: 92.141">
+              </div>
+              <div class="col-12 col-md-2 d-flex gap-2">
+                <button class="btn btn-sm btn-primary w-100" id="btnDashFiltrar"><i class="bi bi-funnel"></i> Filtrar</button>
+                <button class="btn btn-sm btn-outline-secondary w-100" id="btnDashLimpar"><i class="bi bi-x-circle"></i> Limpar</button>
+              </div>
+            </div>
+            <div class="small text-muted mt-2" id="dashFilterInfo" style="display:none"></div>
+          </div>
+        </div>
+
+        
+        <!-- KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Total de Viagens</div>
+              <div class="kpi-value" id="kpiCount">0</div>
+              <div class="mt-2 small text-muted">Registradas no sistema</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Peso Total Saída</div>
+              <div class="kpi-value" id="kpiSaida">0 <small class="fs-6">kg</small></div>
+              <div class="mt-2 small text-muted">Soma de todas as viagens</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Peso Total Chegada</div>
+              <div class="kpi-value" id="kpiChegada">0 <small class="fs-6">kg</small></div>
+              <div class="mt-2 small text-muted">Soma de chegadas</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Diferença Total</div>
+              <div class="kpi-value" id="kpiDiff">0 <small class="fs-6">kg</small></div>
+              <div class="mt-2 small text-muted">Saída - Chegada</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Gráficos -->
+        <div class="row g-3 mb-4">
+          <div class="col-lg-8">
+            <div class="kpi-card">
+              <h6 class="mb-3">Desempenho por Placa</h6>
+              <canvas id="chartPorPlaca" height="200"></canvas>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="kpi-card">
+              <h6 class="mb-3">Status das Viagens</h6>
+              <canvas id="chartStatus" height="200"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Últimas Viagens -->
+        <div class="kpi-card">
+          <h6 class="mb-3">Últimas 5 Viagens Registradas</h6>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>NF</th>
+                  <th>Placa</th>
+                  <th>Peso Saída</th>
+                  <th>Peso Chegada</th>
+                  <th>Diferença</th>
+                </tr>
+              </thead>
+              <tbody id="ultimasViagens">
+                <!-- Preenchido por JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 3: RELATÓRIO -->
+    <div class="tab-pane fade" id="tabRelatorio" role="tabpanel">
+      <div class="espelho-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4><i class="bi bi-file-earmark-text text-primary"></i> Relatório de Viagens</h4>
+          <div class="d-flex gap-2">
+            <button class="btn btn-success" id="btnExportXLSX">
+              <i class="bi bi-file-earmark-excel"></i> Exportar Excel
+            </button>
+            <button class="btn btn-primary" id="btnExportPDF">
+              <i class="bi bi-filetype-pdf"></i> Exportar PDF
+            </button>
+          </div>
+        </div>
+        
+        <!-- Filtros -->
+        <div class="filter-box">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label">Data Inicial</label>
+              <input type="date" class="form-control" id="fDataDe">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Data Final</label>
+              <input type="date" class="form-control" id="fDataAte">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Placa</label>
+              <input type="text" class="form-control" id="fPlaca" placeholder="Ex: GAF 8H34">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Número NF</label>
+              <input type="text" class="form-control" id="fNF" placeholder="Ex: NF - 92.141">
+            </div>
+            <div class="col-12">
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary" id="btnAplicarFiltro">
+                  <i class="bi bi-funnel"></i> Aplicar Filtros
+                </button>
+                <button class="btn btn-outline-secondary" id="btnLimparFiltro">
+                  <i class="bi bi-x-circle"></i> Limpar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tabela de Relatório -->
+        <div class="table-responsive">
+          <table class="table data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>NF</th>
+                <th>Placa</th>
+                <th class="text-end">Peso Saída</th>
+                <th class="text-end">Peso Chegada</th>
+                <th class="text-end">Diferença</th>
+                <th class="text-end">Quantidade</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tblRegistrosBody">
+              <!-- Preenchido por JS -->
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div class="text-muted">
+            Mostrando <span id="registrosMostrados">0</span> registros
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 4: BANCO DE NOTAS -->
+    
+    <!-- ABA: 6) SOLICITAÇÃO NF (ORIGINAL) -->
+    <div class="tab-pane fade" id="tabNFOriginal" role="tabpanel">
+      <div class="espelho-container">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="h4 mb-1"><i class="bi bi-file-earmark-spreadsheet text-primary"></i> Solicitação de Emissão de Nota Fiscal (Original)</h3>
+            <p class="text-muted mb-0">Aba 6 espelhada e atualizada automaticamente pela Aba 1 (Chegada).</p>
+          </div>
+          <div class="d-flex gap-2 no-print">
+            <button class="btn btn-sm btn-primary" type="button" onclick="nf6_atualizar()"> <i class="bi bi-arrow-repeat"></i> Atualizar</button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" onclick="nf6_exportarPDF()"> <i class="bi bi-filetype-pdf"></i> Exportar PDF A4</button>
+            <button class="btn btn-sm btn-outline-success" type="button" onclick="nf6_exportarExcelImagem()"> <i class="bi bi-file-earmark-excel"></i> Exportar Excel (espelhado)</button>
+            <button class="btn btn-sm btn-outline-success" type="button" onclick="nf6_exportarExcelEditavel()"> <i class="bi bi-file-earmark-excel"></i> Exportar Excel (editável)</button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" onclick="window.print()"> <i class="bi bi-printer"></i> Imprimir</button>
+          </div>
+        </div>
+
+        <div id="nfOriginalWrap">
+          <div id="nfOriginalActions" class="no-print">
+            <span class="badge text-bg-light border">Origem: L8 (Pedido) • E15 (Qtd) • J15 (Unit) • L52 (NF) • H65 (Data)</span>
+          </div>
+
+          <div id="nfOriginalPaper">
+            <div id="nfOriginalArea" class="print-area">
+              <table class="nf">
+                <tr>
+                  <td class="title bold" colspan="12">SOLICITAÇÃO DE EMISSÃO DE NOTA FISCAL</td>
+                </tr>
+
+                <tr><td class="section" colspan="12">DESTINATÁRIO</td></tr>
+
+                <tr>
+                  <td class="small" colspan="7">Nome / Razão Social</td>
+                  <td class="small center" colspan="2">Código Fornecedor</td>
+                  <td class="small center" colspan="3">Nº Pedido / Req. Compra</td>
+                </tr>
+                <tr>
+                  <td class="bold big" colspan="7">ORICA BRASIL LTDA</td>
+                  <td class="bold center" colspan="2">11887</td>
+                  <td class="yellow bold center big" colspan="3"><span data-nf6="pedido">—</span></td>
+                </tr>
+
+                <tr>
+                  <td class="small" colspan="7">Endereço (Rua, nº, bairro)</td>
+                  <td class="small center" colspan="2">CEP</td>
+                  <td class="small center" colspan="3">Comprador</td>
+                </tr>
+                <tr>
+                  <td class="bold" colspan="7">"AV.MANTIQUEIRA, 317 &nbsp; VILA CRISTINA"</td>
+                  <td class="bold center" colspan="2">12611-030</td>
+                  <td class="bold center" colspan="3"><span data-nf6-edit="comprador" contenteditable="true" spellcheck="false">FLAVIANI MARCHESI</span></td>
+                </tr>
+
+                <tr>
+                  <td class="small" colspan="3">Município</td>
+                  <td class="small center" colspan="1">UF</td>
+                  <td class="small center" colspan="3">CNPJ / CPF</td>
+                  <td class="small center" colspan="2">Inscrição Estadual</td>
+                  <td class="small center" colspan="3">Diagrama de Rede</td>
+                </tr>
+                <tr>
+                  <td class="bold center" colspan="3">LORENA</td>
+                  <td class="bold center" colspan="1">SP</td>
+                  <td class="bold center" colspan="3">31.056.708/0003-50</td>
+                  <td class="bold center" colspan="2">0420001112113</td>
+                  <td class="bold center" colspan="3">11110100 - 50210015</td>
+                </tr>
+
+                <tr>
+                  <td class="small center bold" colspan="2">Nº ESTOQUE ou NCM</td>
+                  <td class="small center bold" colspan="1">UNID.</td>
+                  <td class="small center bold" colspan="1">QUANT.</td>
+                  <td class="small center bold" colspan="5">DESCRIÇÃO DO MATERIAL</td>
+                  <td class="small center bold" colspan="2">VALOR UNITÁRIO-R$</td>
+                  <td class="small center bold" colspan="1">VALOR TOTAL - R$</td>
+                </tr>
+
+                <tr>
+                  <td class="center" colspan="2">338703</td>
+                  <td class="center" colspan="1">KG</td>
+                  <td class="yellow center" colspan="1"><span data-nf6="quantidade">—</span></td>
+                  <td colspan="5">Fortis™;ADVANTAGE;AN EMULSION</td>
+                  <td class="yellow right" colspan="2">R$ <span data-nf6="unit">—</span></td>
+                  <td class="right" colspan="1">R$ <span data-nf6="total">—</span></td>
+                </tr>
+
+                <!-- Linhas em branco -->
+                <tr><td colspan="12" style="height:18px"></td></tr>
+                <tr><td colspan="12" style="height:18px"></td></tr>
+                <tr><td colspan="12" style="height:18px"></td></tr>
+                <tr><td colspan="12" style="height:18px"></td></tr>
+                <tr><td colspan="12" style="height:18px"></td></tr>
+                <tr><td colspan="12" style="height:18px"></td></tr>
+                <tr><td colspan="12" style="height:18px"></td></tr>
+                <tr><td colspan="12" style="height:18px"></td></tr>
+
+                <tr>
+                  <td class="right bold" colspan="12">R$ <span data-nf6="total2">—</span></td>
+                </tr>
+
+                <tr>
+                  <td class="bold" colspan="12">Observações:</td>
+                </tr>
+                <tr>
+                  <td class="obs pad8" colspan="12" data-nf6="obs">—</td>
+                </tr>
+
+                <tr>
+                  <td class="bold" colspan="12">Natureza da Operação:</td>
+                </tr>
+
+                <tr>
+                  <td colspan="6" class="pad8">
+                    <div class="checkline"><span class="box"></span><span>( ) Remessa para orçamento/conserto/reparo</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Remessa para industrialização</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Remessa para na análise</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Remessa de amostra</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Remessa de modelo/gabarito</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Remessa para recuperação em garantia</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Doações</span></div>
+                  </td>
+
+                  <td colspan="6" class="pad8">
+                    <div class="checkline"><span class="box"></span><span>( ) Transferência de material de uso e consumo</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Transferência de ativo fixo com menos de um ano</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Transferência de ativo fixo com mais de um ano</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Vendas de sucata</span></div>
+                    <div class="checkline"><span class="box"></span><span>( ) Vendas de materiais diversos</span></div>
+
+                    <div class="checkline" style="margin-top:6px;">
+                      <span class="box x">X</span>
+                      <span>( X ) Devolução : Informar nº da Nota Fiscal de origem</span>
+                      <span class="yellow bold" style="padding:2px 8px; border:1px solid #000; margin-left:auto;" data-nf6="nfNatureza">NF - —</span>
+                    </div>
+                    <div class="checkline"><span class="box"></span><span>( ) Outros (especificar):</span></div>
+                  </td>
+                </tr>
+
+                <tr><td class="section" colspan="12">Dados do Transportador</td></tr>
+
+                <tr>
+                  <td class="small" colspan="7">Nome / Razão Social</td>
+                  <td class="small center" colspan="2">Placa Veículo</td>
+                  <td class="small center" colspan="1">UF</td>
+                  <td class="small center" colspan="2">CNPJ / CPF</td>
+                </tr>
+                <tr>
+                  <td class="bold" colspan="7">ORICA BRASIL LTDA</td>
+                  <td class="bold center" colspan="2">GAF 8H34</td>
+                  <td class="bold center" colspan="1">SP</td>
+                  <td class="bold center" colspan="2">31.056.708/0003-50</td>
+                </tr>
+
+                <tr>
+                  <td class="small" colspan="7">Endereço (Rua, nº, bairro)</td>
+                  <td class="small center" colspan="2">Município</td>
+                  <td class="small center" colspan="1">UF</td>
+                  <td class="small center" colspan="2">Inscrição Estadual</td>
+                </tr>
+                <tr>
+                  <td class="bold" colspan="7">"AV.MANTIQUEIRA, 317 &nbsp; VILA CRISTINA"</td>
+                  <td class="bold center" colspan="2">LORENA</td>
+                  <td class="bold center" colspan="1">SP</td>
+                  <td class="bold center" colspan="2">0420001112113</td>
+                </tr>
+
+                <tr>
+                  <td class="small center" colspan="2">Quantidade</td>
+                  <td class="small center" colspan="2">Espécie</td>
+                  <td class="small center" colspan="2">Marca</td>
+                  <td class="small center" colspan="2">Número</td>
+                  <td class="small center" colspan="2">Peso Bruto</td>
+                  <td class="small center" colspan="2">Peso Líquido</td>
+                </tr>
+                <tr>
+                  <td class="center bold" colspan="2">1</td>
+                  <td class="center bold" colspan="2">Volume</td>
+                  <td class="center bold" colspan="2">ORICA</td>
+                  <td class="center" colspan="2"></td>
+                  <td class="center bold" colspan="2"><span data-nf6="pesoBruto">—</span></td>
+                  <td class="center bold" colspan="2"><span data-nf6="pesoLiquido">—</span></td>
+                </tr>
+
+                <tr>
+                  <td class="small" colspan="5">Solicitante (Nome)</td>
+                  <td class="small center" colspan="2">Chapa</td>
+                  <td class="small center" colspan="2">Data</td>
+                  <td class="small center" colspan="3">Assinatura</td>
+                </tr>
+                <tr>
+                  <td class="bold" colspan="5"><span data-nf6-edit="solicitante" contenteditable="true" spellcheck="false">Rodrigo Hermes de Aquino</span></td>
+                  <td class="center bold" colspan="2">123859</td>
+                  <td class="yellow center bold" colspan="2"><span data-nf6="data">—</span></td>
+                  <td colspan="3"></td>
+                </tr>
+
+                <tr>
+                  <td class="small" colspan="5">Aprovador (Nome)</td>
+                  <td class="small center" colspan="2">Chapa</td>
+                  <td class="small center" colspan="2">Data</td>
+                  <td class="small center" colspan="3">Assinatura</td>
+                </tr>
+                <tr>
+                  <td class="bold" colspan="5"><span data-nf6-edit="aprovador" contenteditable="true" spellcheck="false">Juliana Dutra</span></td>
+                  <td class="center bold" colspan="2">125804</td>
+                  <td class="yellow center bold" colspan="2"><span data-nf6="data2">—</span></td>
+                  <td colspan="3"></td>
+                </tr>
+
+                <tr>
+                  <td class="small" colspan="5">Responsável pelo envio - Almoxarifado (Nome)</td>
+                  <td class="small center" colspan="2">Chapa</td>
+                  <td class="small center" colspan="2">Data do Envio</td>
+                  <td class="small center" colspan="3">Assinatura</td>
+                </tr>
+                <tr>
+                  <td colspan="5"></td>
+                  <td colspan="2"></td>
+                  <td colspan="2"></td>
+                  <td colspan="3"></td>
+                </tr>
+
+                <tr>
+                  <td class="center bold" colspan="12">===> &nbsp; Qualquer dúvida ligue para a Gerência Tributária da sua Unidade &nbsp; <===</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+<div class="tab-pane fade" id="tabBanco" role="tabpanel">
+      <div class="espelho-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4><i class="bi bi-database text-primary"></i> Banco de Notas</h4>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" id="btnExportBackup">
+              <i class="bi bi-download"></i> Backup
+            </button>
+            <button class="btn btn-outline-primary" id="btnImportBackup">
+              <i class="bi bi-upload"></i> Importar
+            </button>
+            <input type="file" id="fileImport" accept=".json" style="display:none">
+          </div>
+        </div>
+        
+        <!-- Filtros Banco -->
+        <div class="filter-box">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label">Período Inicial</label>
+              <input type="date" class="form-control" id="bDataDe">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Período Final</label>
+              <input type="date" class="form-control" id="bDataAte">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Placa</label>
+              <input type="text" class="form-control" id="bPlaca" placeholder="Filtrar por placa">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">NF</label>
+              <input type="text" class="form-control" id="bNF" placeholder="Filtrar por NF">
+            </div>
+            <div class="col-12">
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary" id="btnBancoFiltrar">
+                  <i class="bi bi-search"></i> Buscar
+                </button>
+                <button class="btn btn-outline-secondary" id="btnBancoLimpar">
+                  <i class="bi bi-x-circle"></i> Limpar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tabela Banco -->
+        <div class="table-responsive">
+          <table class="table data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>NF</th>
+                <th>Placa</th>
+                <th class="text-end">Peso Saída</th>
+                <th class="text-end">Peso Chegada</th>
+                <th class="text-end">Diferença</th>
+                <th class="text-end">Quantidade</th>
+                <th>Criado em</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tblBancoBody">
+              <!-- Preenchido por JS -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Estatísticas Banco -->
+        <div class="row g-3 mt-4">
+          <div class="col-md-3">
+            <div class="kpi-card text-center">
+              <div class="h4 mb-1" id="bancoTotal">0</div>
+              <div class="text-muted small">Registros Totais</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card text-center">
+              <div class="h4 mb-1" id="bancoEspaco">0 KB</div>
+              <div class="text-muted small">Espaço Usado</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card text-center">
+              <div class="h4 mb-1" id="bancoBackup">—</div>
+              <div class="text-muted small">Último Backup</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="kpi-card text-center">
+              <div class="h4 mb-1 text-success" id="bancoIntegridade">100%</div>
+              <div class="text-muted small">Integridade</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================
+// ESPELHO SENF - CHEGADA / SAIDA CORRELACIONADOS
+// ============================================
+
+const CONFIG = {
+  APP_NAME: 'ESPELHO SENF',
+  VERSION: '8.0',
+  STORAGE_KEYS: {
+    MIRROR_CHEGADA: 'senf_mirror_chegada_v8',
+    MIRROR_SAIDA: 'senf_mirror_saida_v8',
+    TRIPS: 'senf_trips_v8'
+  },
+  // Enderecos editaveis (origem do dado). Mantem o espelho fiel.
+  EDITABLE_CELLS: {
+    'L8': '8500392543',   // Nº Pedido / Req. Compra
+    'E15': '570',         // Quantidade
+    'J15': '3.82',        // Valor Unitario
+    'L52': 'NF - 92.141', // Numero NF
+    'H65': '2025-08-15',  // Data
+    'I58': 'GAF 8H34'     // Placa
+  },
+  FIREBASE: {
+    ENABLED: true,
+    COLLECTIONS: {
+      TRIPS: 'senf_viagens',
+      MIRRORS: 'senf_espelhos',
+      BACKUPS: 'senf_backup',
+      CONFIG: 'senf_config'
+    },
+    firebaseConfig: {
+      apiKey: 'AIzaSyBxoAUiWSHSenJzvfWN4_cOAiBTK_pkFSg',
+      authDomain: 'espelho-senf.firebaseapp.com',
+      projectId: 'espelho-senf',
+      storageBucket: 'espelho-senf.firebasestorage.app',
+      messagingSenderId: '121481256564',
+      appId: '1:121481256564:web:ab34ae3c2221b343d07b21'
+    }
+  }
+};
+
+const MIRRORS = {
+  CHEGADA: 'chegada',
+  SAIDA: 'saida'
+};
+
+
+// ============================================
+// FIREBASE / NUVEM AUTOMATICA
+// ============================================
+let FIREBASE_APP = null;
+let FIRESTORE_DB = null;
+let FIREBASE_READY = false;
+let FIREBASE_SYNCING = false;
+
+function setCloudStatus(message, ok = true){
+  const badge = document.querySelector('.status-badge');
+  if (!badge) return;
+  badge.textContent = message;
+  badge.style.background = ok ? '#10b981' : '#d97706';
+}
+
+function normalizeText(v){
+  return (v || '').toString().trim().toLowerCase();
+}
+
+function tripFingerprint(trip){
+  return [trip.dataISO || trip.data || '', normalizeText(trip.nfOrigem), normalizeText(trip.nfSaida), normalizeText(trip.placa)].join('|');
+}
+
+function mergeTripsUnique(list){
+  const map = new Map();
+  (list || []).forEach(item => {
+    if (!item) return;
+    const normalized = {
+      ...item,
+      id: item.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 9)),
+      dataISO: item.dataISO || item.data || '',
+      criadoEm: item.criadoEm || new Date().toISOString()
+    };
+    const key = tripFingerprint(normalized);
+    const current = map.get(key);
+    if (!current) {
+      map.set(key, normalized);
+      return;
+    }
+    const currentDate = new Date(current.criadoEm || 0).getTime() || 0;
+    const incomingDate = new Date(normalized.criadoEm || 0).getTime() || 0;
+    if (incomingDate >= currentDate) map.set(key, { ...current, ...normalized });
+  });
+  return Array.from(map.values()).sort((a,b)=> new Date(b.criadoEm || 0) - new Date(a.criadoEm || 0));
+}
+
+async function initFirebaseAuto(){
+  if (!CONFIG.FIREBASE?.ENABLED || typeof firebase === 'undefined') {
+    setCloudStatus('Modo local', false);
+    return false;
+  }
+  try {
+    if (!firebase.apps.length) FIREBASE_APP = firebase.initializeApp(CONFIG.FIREBASE.firebaseConfig);
+    else FIREBASE_APP = firebase.app();
+    FIRESTORE_DB = firebase.firestore();
+    FIREBASE_READY = true;
+    await ensureFirestoreStructure();
+    await loadMirrorsFromCloud();
+    await loadTripsFromCloud();
+    setCloudStatus('Firebase online', true);
+    return true;
+  } catch (error) {
+    console.error('Falha ao iniciar Firebase:', error);
+    setCloudStatus('Falha na nuvem', false);
+    return false;
+  }
+}
+
+async function ensureFirestoreStructure(){
+  if (!FIRESTORE_DB) return;
+  const now = new Date().toISOString();
+  const writes = [
+    FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.CONFIG).doc('__meta').set({
+      app: CONFIG.APP_NAME,
+      version: CONFIG.VERSION,
+      criadoEm: now,
+      projeto: 'espelho-senf',
+      atualizadoEm: now
+    }, { merge: true }),
+    FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.MIRRORS).doc('chegada').set({ tipo: 'chegada', atualizadoEm: now }, { merge: true }),
+    FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.MIRRORS).doc('saida').set({ tipo: 'saida', atualizadoEm: now }, { merge: true }),
+    FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.BACKUPS).doc('__meta').set({ ultimoCheck: now, sistema: CONFIG.APP_NAME }, { merge: true })
+  ];
+  await Promise.all(writes);
+}
+
+async function saveMirrorToCloud(type, data){
+  if (!FIREBASE_READY || !FIRESTORE_DB || FIREBASE_SYNCING) return;
+  try {
+    await FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.MIRRORS).doc(type).set({
+      tipo: type,
+      data,
+      atualizadoEm: new Date().toISOString(),
+      appVersion: CONFIG.VERSION
+    }, { merge: true });
+  } catch (error) {
+    console.error('Erro ao salvar espelho na nuvem:', error);
+    setCloudStatus('Falha no espelho', false);
+  }
+}
+
+async function loadMirrorsFromCloud(){
+  if (!FIREBASE_READY || !FIRESTORE_DB) return;
+  try {
+    FIREBASE_SYNCING = true;
+    const snap = await FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.MIRRORS).get();
+    snap.forEach(doc => {
+      const payload = doc.data() || {};
+      if (!payload.tipo || !payload.data) return;
+      const localKey = getStorageKey(payload.tipo);
+      const localRaw = localStorage.getItem(localKey);
+      if (!localRaw || localRaw === '{}' || localRaw === 'null') {
+        localStorage.setItem(localKey, JSON.stringify(payload.data));
+      }
+    });
+    loadMirror(MIRRORS.CHEGADA);
+    loadMirror(MIRRORS.SAIDA);
+    recalcAll(MIRRORS.CHEGADA);
+    recalcAll(MIRRORS.SAIDA);
+  } catch (error) {
+    console.error('Erro ao carregar espelhos da nuvem:', error);
+  } finally {
+    FIREBASE_SYNCING = false;
+  }
+}
+
+async function saveTripToCloud(trip){
+  if (!FIREBASE_READY || !FIRESTORE_DB) return;
+  try {
+    await FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.TRIPS).doc(String(trip.id)).set({
+      ...trip,
+      fingerprint: tripFingerprint(trip),
+      atualizadoEm: new Date().toISOString(),
+      origem: 'web'
+    }, { merge: true });
+  } catch (error) {
+    console.error('Erro ao salvar viagem na nuvem:', error);
+    setCloudStatus('Falha ao salvar', false);
+  }
+}
+
+async function deleteTripFromCloud(id){
+  if (!FIREBASE_READY || !FIRESTORE_DB) return;
+  try {
+    await FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.TRIPS).doc(String(id)).delete();
+  } catch (error) {
+    console.error('Erro ao excluir viagem da nuvem:', error);
+  }
+}
+
+async function syncTripsArrayToCloud(trips){
+  if (!FIREBASE_READY || !FIRESTORE_DB) return;
+  const safeTrips = mergeTripsUnique(trips).slice(0, 500);
+  for (const trip of safeTrips) {
+    await saveTripToCloud(trip);
+  }
+  await FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.BACKUPS).doc('trips').set({
+    total: safeTrips.length,
+    atualizadoEm: new Date().toISOString()
+  }, { merge: true });
+}
+
+async function loadTripsFromCloud(){
+  if (!FIREBASE_READY || !FIRESTORE_DB) return;
+  try {
+    FIREBASE_SYNCING = true;
+    const snap = await FIRESTORE_DB.collection(CONFIG.FIREBASE.COLLECTIONS.TRIPS).get();
+    const cloudTrips = [];
+    snap.forEach(doc => {
+      const data = doc.data() || {};
+      if (doc.id === '__meta') return;
+      cloudTrips.push({ ...data, id: data.id || doc.id });
+    });
+    const merged = mergeTripsUnique([...getTrips(), ...cloudTrips]).slice(0, 500);
+    localStorage.setItem(CONFIG.STORAGE_KEYS.TRIPS, JSON.stringify(merged));
+    updateDashboard();
+    updateRelatorio();
+    updateBanco();
+    setCloudStatus(`Firebase online • ${merged.length} registros`, true);
+  } catch (error) {
+    console.error('Erro ao carregar viagens da nuvem:', error);
+    setCloudStatus('Modo local', false);
+  } finally {
+    FIREBASE_SYNCING = false;
+  }
+}
+
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function getMirrorTypeFromActiveTab(){
+  const active = document.querySelector('.tab-pane.active');
+  if (!active) return MIRRORS.CHEGADA;
+  if (active.id === 'tabEspelhoSaida') return MIRRORS.SAIDA;
+  return MIRRORS.CHEGADA;
+}
+
+function getScope(type){
+  const id = type === MIRRORS.SAIDA ? 'sheetAreaSaida' : 'sheetAreaChegada';
+  return document.getElementById(id);
+}
+
+function getCell(type, addr){
+  const scope = getScope(type);
+  if (!scope) return null;
+  return scope.querySelector(`[data-addr="${addr}"]`);
+}
+
+function getCellValue(type, addr){
+  const cell = getCell(type, addr);
+  if (!cell) return '';
+  const input = cell.querySelector('input');
+  return input ? (input.value ?? '') : (cell.textContent ?? '').trim();
+}
+
+function setCellValue(type, addr, value){
+  const cell = getCell(type, addr);
+  if (!cell) return;
+  const input = cell.querySelector('input');
+  if (input) input.value = value;
+  else cell.textContent = value;
+}
+
+function recalcAll(type){
+  // E15 * J15 = L15
+  const qtd = parseFloat((getCellValue(type, 'E15')||'0').toString().replace(',', '.')) || 0;
+  const valorUnit = parseFloat((getCellValue(type, 'J15')||'0').toString().replace(',', '.')) || 0;
+  const total = qtd * valorUnit;
+  setCellValue(type, 'L15', total.toFixed(2).replace('.', ','));
+
+  // J62 = E15 (Peso Bruto)
+  setCellValue(type, 'J62', qtd.toString());
+  // L62 = J62 (Peso Liquido)
+  setCellValue(type, 'L62', qtd.toString());
+  // L35 total
+  setCellValue(type, 'L35', total.toFixed(2).replace('.', ','));
+  // H67 = H65
+  setCellValue(type, 'H67', getCellValue(type, 'H65'));
+
+  updateSummary(type);
+}
+
+function updateSummary(type){
+  const suf = type === MIRRORS.SAIDA ? 'Saida' : 'Chegada';
+  const qtd = getCellValue(type, 'E15');
+  const total = getCellValue(type, 'L15');
+  const placa = getCellValue(type, 'I58');
+
+  const elQtd = document.getElementById(`currentQtd${suf}`);
+  const elTotal = document.getElementById(`currentTotal${suf}`);
+  const elPeso = document.getElementById(`currentPeso${suf}`);
+  const elPlaca = document.getElementById(`currentPlaca${suf}`);
+
+  if (elQtd) elQtd.textContent = qtd || '0';
+  if (elTotal) elTotal.textContent = 'R$ ' + ((parseFloat((total||'0').toString().replace(',', '.'))||0).toFixed(2).replace('.', ','));
+  if (elPeso) elPeso.textContent = (qtd || '0') + ' kg';
+  if (elPlaca) elPlaca.textContent = placa || '—';
+}
+
+function getStorageKey(type){
+  return type === MIRRORS.SAIDA ? CONFIG.STORAGE_KEYS.MIRROR_SAIDA : CONFIG.STORAGE_KEYS.MIRROR_CHEGADA;
+}
+
+function saveMirror(type){
+  const data = {};
+  for (const addr of Object.keys(CONFIG.EDITABLE_CELLS)){
+    data[addr] = getCellValue(type, addr);
+  }
+  localStorage.setItem(getStorageKey(type), JSON.stringify(data));
+
+  // Status geral (header)
+  const now = new Date();
+  const status = document.getElementById('storageStatus');
+  const last = document.getElementById('lastUpdate');
+  if (status) status.innerHTML = `<i class="bi bi-check-circle"></i> Salvo ${now.getHours()}:${now.getMinutes().toString().padStart(2,'0')}`;
+  if (last) last.textContent = 'há poucos segundos';
+}
+
+function loadMirror(type){
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(getStorageKey(type)) || '{}') || {};
+  } catch(e) { saved = {}; }
+
+  for (const [addr, defaultValue] of Object.entries(CONFIG.EDITABLE_CELLS)){
+    setCellValue(type, addr, saved[addr] ?? defaultValue);
+  }
+}
+
+function clearEditable(type){
+  if (!confirm('Limpar todos os campos editáveis (amarelos) deste espelho?')) return;
+  for (const [addr, defaultValue] of Object.entries(CONFIG.EDITABLE_CELLS)){
+    setCellValue(type, addr, defaultValue);
+  }
+  recalcAll(type);
+  saveMirror(type);
+}
+
+function getMirrorData(type){
+  const data = {};
+  for (const addr of Object.keys(CONFIG.EDITABLE_CELLS)){
+    data[addr] = getCellValue(type, addr);
+  }
+  return data;
+}
+
+function nfDisplay(t){
+  const a = (t.nfOrigem || '').trim();
+  const b = (t.nfSaida || '').trim();
+  if (a && b) return `${a} \u2192 ${b}`;
+  return a || b || '—';
+}
+
+function extractTrip(){
+  const data = getCellValue(MIRRORS.CHEGADA,'H65') || getCellValue(MIRRORS.SAIDA,'H65');
+  const placa = getCellValue(MIRRORS.CHEGADA,'I58') || getCellValue(MIRRORS.SAIDA,'I58');
+  const nfOrigem = getCellValue(MIRRORS.CHEGADA,'L52');
+  const nfSaida = getCellValue(MIRRORS.SAIDA,'L52');
+
+  const pesoChegada = parseFloat((getCellValue(MIRRORS.CHEGADA,'L62')||'0').toString().replace(',', '.')) || 0;
+  const pesoSaida = parseFloat((getCellValue(MIRRORS.SAIDA,'J62')||'0').toString().replace(',', '.')) || 0;
+
+  const quantidade = parseFloat((getCellValue(MIRRORS.CHEGADA,'E15')||'0').toString().replace(',', '.')) || 0;
+  const valorUnitario = parseFloat((getCellValue(MIRRORS.CHEGADA,'J15')||'0').toString().replace(',', '.')) || 0;
+  const valorTotal = parseFloat((getCellValue(MIRRORS.SAIDA,'L15')||'0').toString().replace(',', '.')) || 0;
+
+  return {
+    id: Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+    data: data,
+    dataISO: data,
+    nfOrigem,
+    nfSaida,
+    placa,
+    pesoSaida,
+    pesoChegada,
+    quantidade,
+    valorUnitario,
+    valorTotal,
+    diff: pesoSaida - pesoChegada,
+    criadoEm: new Date().toISOString(),
+    espelhoChegada: getMirrorData(MIRRORS.CHEGADA),
+    espelhoSaida: getMirrorData(MIRRORS.SAIDA)
+  };
+}
+
+function getTrips(){
+  try { return mergeTripsUnique(JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.TRIPS) || '[]')); }
+  catch(e){ return []; }
+}
+
+function saveTrip(){
+  const trip = extractTrip();
+  const hasInfo = (trip.nfOrigem && trip.nfOrigem.trim()) || (trip.nfSaida && trip.nfSaida.trim()) || (trip.placa && trip.placa.trim());
+  if (!hasInfo){
+    alert('Informe pelo menos uma NF (origem ou saída) ou a placa!');
+    return;
+  }
+
+  const trips = mergeTripsUnique([trip, ...getTrips()]).slice(0, 500);
+  localStorage.setItem(CONFIG.STORAGE_KEYS.TRIPS, JSON.stringify(trips));
+  saveTripToCloud(trip);
+
+  showToast(`Viagem salva! NF: ${nfDisplay(trip)}, Placa: ${trip.placa || '—'}`);
+  updateDashboard();
+  updateRelatorio();
+  updateBanco();
+}
+
+function deleteTrip(id){
+  if (!confirm('Excluir esta viagem?')) return;
+  const trips = getTrips().filter(t => t.id !== id);
+  localStorage.setItem(CONFIG.STORAGE_KEYS.TRIPS, JSON.stringify(trips));
+  deleteTripFromCloud(id);
+  updateDashboard();
+  updateRelatorio();
+  updateBanco();
+}
+
+function loadTrip(id){
+  const trip = getTrips().find(t => t.id === id);
+  if (!trip) return;
+
+  if (trip.espelhoChegada){
+    for (const [addr, value] of Object.entries(trip.espelhoChegada)) setCellValue(MIRRORS.CHEGADA, addr, value);
+    recalcAll(MIRRORS.CHEGADA);
+    saveMirror(MIRRORS.CHEGADA);
+  }
+  if (trip.espelhoSaida){
+    for (const [addr, value] of Object.entries(trip.espelhoSaida)) setCellValue(MIRRORS.SAIDA, addr, value);
+    recalcAll(MIRRORS.SAIDA);
+    saveMirror(MIRRORS.SAIDA);
+  }
+
+  const tab = document.querySelector('[data-bs-target="#tabEspelhoChegada"]');
+  if (tab) new bootstrap.Tab(tab).show();
+}
+
+// ============================================
+// DASHBOARD
+// ============================================
+
+let chartPlaca = null;
+let chartStatus = null;
+
+function formatNumber(num){
+  return (num || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function formatDate(dateStr){
+  if (!dateStr) return '—';
+  if (dateStr.includes('-')){
+    const [y,m,d] = dateStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+  return dateStr;
+}
+
+function updateLastTrips(trips){
+  const tbody = document.getElementById('ultimasViagens');
+  if (!tbody) return;
+  tbody.innerHTML='';
+  trips.forEach(t => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${formatDate(t.data)}</td>
+      <td><strong>${nfDisplay(t)}</strong></td>
+      <td>${t.placa || '—'}</td>
+      <td>${formatNumber(t.pesoSaida)} kg</td>
+      <td>${formatNumber(t.pesoChegada)} kg</td>
+      <td class="${t.diff > 0 ? 'text-danger' : 'text-success'}">${formatNumber(t.diff)} kg</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateCharts(trips){
+  const porPlaca = {};
+  trips.forEach(t => {
+    if (t.placa){
+      porPlaca[t.placa] = porPlaca[t.placa] || { saida: 0, chegada: 0 };
+      porPlaca[t.placa].saida += t.pesoSaida || 0;
+      porPlaca[t.placa].chegada += t.pesoChegada || 0;
+    }
+  });
+
+  const ctx1 = document.getElementById('chartPorPlaca');
+  if (ctx1){
+    if (chartPlaca) chartPlaca.destroy();
+    chartPlaca = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(porPlaca),
+        datasets: [
+          { label: 'Peso Saída', data: Object.values(porPlaca).map(p => p.saida), backgroundColor: '#1a56db' },
+          { label: 'Peso Chegada', data: Object.values(porPlaca).map(p => p.chegada), backgroundColor: '#059669' }
+        ]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+  }
+
+  // Status simples (ok/alerta) baseado na diferenca
+  const ctx2 = document.getElementById('chartStatus');
+  if (ctx2){
+    if (chartStatus) chartStatus.destroy();
+    const ok = trips.filter(t => (t.diff || 0) <= 0).length;
+    const alerta = trips.length - ok;
+    chartStatus = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['OK (diff <= 0)', 'Atenção (diff > 0)'],
+        datasets: [{ data: [ok, alerta] }]
+      },
+      options: { responsive: true }
+    });
+  }
+}
+
+function applyTripFilters(trips, filtros = {}){
+  let out = trips.slice();
+  if (filtros.dataDe) out = out.filter(t => (t.dataISO || '') >= filtros.dataDe);
+  if (filtros.dataAte) out = out.filter(t => (t.dataISO || '') <= filtros.dataAte);
+  if (filtros.placa) out = out.filter(t => (t.placa||'').toLowerCase().includes(filtros.placa.toLowerCase()));
+  if (filtros.nf) {
+    const q = filtros.nf.toLowerCase();
+    out = out.filter(t => (t.nfOrigem||'').toLowerCase().includes(q) || (t.nfSaida||'').toLowerCase().includes(q));
+  }
+  return out;
+}
+
+let DASH_FILTER = { dataDe:'', dataAte:'', placa:'', nf:'' };
+
+function updateDashboard(){
+  const allTrips = getTrips();
+  const trips = applyTripFilters(allTrips, DASH_FILTER);
+
+  const info = document.getElementById('dashFilterInfo');
+  if (info){
+    const has = (DASH_FILTER.dataDe||DASH_FILTER.dataAte||DASH_FILTER.placa||DASH_FILTER.nf);
+    if(has){
+      info.style.display='block';
+      info.textContent = `Filtro ativo • ${trips.length} de ${allTrips.length} viagens`;
+    }else{
+      info.style.display='none';
+      info.textContent = '';
+    }
+  }
+
+  const elCount = document.getElementById('kpiCount');
+  if (elCount) elCount.textContent = trips.length;
+
+  const totalSaida = trips.reduce((s,t)=>s+(t.pesoSaida||0),0);
+  const totalChegada = trips.reduce((s,t)=>s+(t.pesoChegada||0),0);
+  const totalDiff = totalSaida - totalChegada;
+
+  const elS = document.getElementById('kpiSaida');
+  const elC = document.getElementById('kpiChegada');
+  const elD = document.getElementById('kpiDiff');
+  if (elS) elS.firstChild.nodeValue = formatNumber(totalSaida) + ' ';
+  if (elC) elC.firstChild.nodeValue = formatNumber(totalChegada) + ' ';
+  if (elD) elD.firstChild.nodeValue = formatNumber(totalDiff) + ' ';
+
+  updateLastTrips(trips.slice(0,5));
+  updateCharts(trips);
+}
+
+// ============================================
+// RELATORIO
+// ============================================
+
+function updateRelatorio(filtros = {}){
+  let trips = getTrips();
+
+  if (filtros.dataDe) trips = trips.filter(t => (t.dataISO || '') >= filtros.dataDe);
+  if (filtros.dataAte) trips = trips.filter(t => (t.dataISO || '') <= filtros.dataAte);
+  if (filtros.placa) trips = trips.filter(t => (t.placa||'').toLowerCase().includes(filtros.placa.toLowerCase()));
+  if (filtros.nf) {
+    const q = filtros.nf.toLowerCase();
+    trips = trips.filter(t => (t.nfOrigem||'').toLowerCase().includes(q) || (t.nfSaida||'').toLowerCase().includes(q));
+  }
+
+  const tbody = document.getElementById('tblRegistrosBody');
+  if (tbody){
+    tbody.innerHTML = '';
+    trips.forEach(t => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${formatDate(t.data)}</td>
+        <td><strong>${nfDisplay(t)}</strong></td>
+        <td>${t.placa || '—'}</td>
+        <td class="text-end">${formatNumber(t.pesoSaida)} kg</td>
+        <td class="text-end">${formatNumber(t.pesoChegada)} kg</td>
+        <td class="text-end ${t.diff > 0 ? 'text-danger fw-bold' : 'text-success'}">${formatNumber(t.diff)} kg</td>
+        <td class="text-end">${formatNumber(t.quantidade)}</td>
+        <td>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-primary" onclick="loadTrip('${t.id}')" title="Abrir">
+              <i class="bi bi-eye"></i>
+            </button>
+            <button class="btn btn-danger" onclick="deleteTrip('${t.id}')" title="Excluir">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  const shown = document.getElementById('registrosMostrados');
+  if (shown) shown.textContent = trips.length;
+}
+
+// ============================================
+// BANCO
+// ============================================
+
+function updateBanco(filtros = {}){
+  let trips = getTrips();
+
+  if (filtros.dataDe) trips = trips.filter(t => (t.dataISO || '') >= filtros.dataDe);
+  if (filtros.dataAte) trips = trips.filter(t => (t.dataISO || '') <= filtros.dataAte);
+  if (filtros.placa) trips = trips.filter(t => (t.placa||'').toLowerCase().includes(filtros.placa.toLowerCase()));
+  if (filtros.nf) {
+    const q = filtros.nf.toLowerCase();
+    trips = trips.filter(t => (t.nfOrigem||'').toLowerCase().includes(q) || (t.nfSaida||'').toLowerCase().includes(q));
+  }
+
+  const tbody = document.getElementById('tblBancoBody');
+  if (tbody){
+    tbody.innerHTML = '';
+    trips.forEach(t => {
+      const criadoEm = new Date(t.criadoEm);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${formatDate(t.data)}</td>
+        <td><strong>${nfDisplay(t)}</strong></td>
+        <td>${t.placa || '—'}</td>
+        <td class="text-end">${formatNumber(t.pesoSaida)} kg</td>
+        <td class="text-end">${formatNumber(t.pesoChegada)} kg</td>
+        <td class="text-end ${t.diff > 0 ? 'text-danger' : 'text-success'}">${formatNumber(t.diff)} kg</td>
+        <td class="small text-muted">${criadoEm.toLocaleString('pt-BR')}</td>
+        <td>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-primary" onclick="loadTrip('${t.id}')" title="Abrir">
+              <i class="bi bi-eye"></i>
+            </button>
+            <button class="btn btn-danger" onclick="deleteTrip('${t.id}')" title="Excluir">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  updateBancoStats();
+}
+
+function updateBancoStats(){
+  const trips = getTrips();
+  const el = document.getElementById('bancoTotal');
+  if (el) el.textContent = trips.length;
+}
+
+// ============================================
+// EXPORTACOES
+// ============================================
+
+async function exportPDF(){
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p','mm','a4');
+
+  const type = getMirrorTypeFromActiveTab();
+  const elId = type === MIRRORS.SAIDA ? 'sheetAreaSaida' : 'sheetAreaChegada';
+  const element = document.getElementById(elId);
+  if (!element){
+    alert('Espelho nao encontrado para exportar.');
+    return;
+  }
+
+  const canvas = await html2canvas(element, { scale: 2, backgroundColor: '#ffffff' });
+  const imgData = canvas.toDataURL('image/png');
+
+  const pageW = 210;
+  const pageH = 297;
+  const margin = 10;
+  let imgW = pageW - (2*margin);
+  let imgH = (canvas.height * imgW) / canvas.width;
+
+  // Se passar do A4, reduz para caber em 1 pagina
+  const maxH = pageH - 20;
+  if (imgH > maxH){
+    const ratio = maxH / imgH;
+    imgW = imgW * ratio;
+    imgH = imgH * ratio;
+  }
+
+  pdf.addImage(imgData, 'PNG', margin, margin, imgW, imgH);
+  pdf.setFontSize(10);
+  pdf.text(`ESPELHO SENF (${type.toUpperCase()}) - ${new Date().toLocaleDateString('pt-BR')}`, margin, 287);
+
+  const nf = (type === MIRRORS.SAIDA ? getCellValue(MIRRORS.SAIDA,'L52') : getCellValue(MIRRORS.CHEGADA,'L52')) || 'espelho';
+  pdf.save(`SENF_${type}_${nf.replace(/[^a-z0-9]/gi,'_')}.pdf`);
+}
+
+function exportExcel(){
+  const trips = getTrips();
+  const dados = trips.map(t => ({
+    'Data': formatDate(t.data),
+    'NF (Origem -> Saida)': nfDisplay(t),
+    'NF Origem': t.nfOrigem || '',
+    'NF Saida': t.nfSaida || '',
+    'Placa': t.placa || '',
+    'Peso Saida (kg)': t.pesoSaida,
+    'Peso Chegada (kg)': t.pesoChegada,
+    'Diferenca (kg)': t.diff,
+    'Quantidade': t.quantidade,
+    'Valor Total (Saida)': t.valorTotal,
+    'Criado em': new Date(t.criadoEm).toLocaleString('pt-BR')
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(dados);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Registros SENF');
+  XLSX.writeFile(wb, `registros_senf_${new Date().toISOString().split('T')[0]}.xlsx`);
+}
+
+// ============================================
+// BACKUP / IMPORT
+// ============================================
+
+function exportBackup(){
+  const payload = {
+    app: CONFIG.APP_NAME,
+    version: CONFIG.VERSION,
+    criadoEm: new Date().toISOString(),
+    registros: getTrips()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_senf_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importBackup(){
+  const input = document.getElementById('fileImport');
+  if (input) input.click();
+}
+
+// ============================================
+// UTILITARIOS
+// ============================================
+
+function showToast(message){
+  const toast = document.createElement('div');
+  toast.className = 'position-fixed top-0 end-0 p-3';
+  toast.style.zIndex = '9999';
+  toast.innerHTML = `
+    <div class="toast show" role="alert">
+      <div class="toast-header bg-success text-white">
+        <i class="bi bi-check-circle me-2"></i>
+        <strong class="me-auto">Sucesso</strong>
+        <button type="button" class="btn-close btn-close-white" onclick="this.closest('.position-fixed').remove()"></button>
+      </div>
+      <div class="toast-body">${message}</div>
+    </div>
+  `;
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(),3000);
+}
+
+// ============================================
+// INICIALIZACAO
+// ============================================
+
+document.addEventListener('DOMContentLoaded', function(){
+  loadMirror(MIRRORS.CHEGADA);
+  loadMirror(MIRRORS.SAIDA);
+
+  recalcAll(MIRRORS.CHEGADA);
+  recalcAll(MIRRORS.SAIDA);
+
+  updateDashboard();
+  updateRelatorio();
+  updateBanco();
+  initFirebaseAuto();
+
+  // Botoes do header
+  document.getElementById('btnSalvarRegistro').addEventListener('click', saveTrip);
+  document.getElementById('btnPrintEspelho').addEventListener('click', () => window.print());
+
+  document.getElementById('btnNovoEspelho').addEventListener('click', () => {
+    const type = getMirrorTypeFromActiveTab();
+    clearEditable(type);
+  });
+
+  // Recalcular por aba
+  const b1 = document.getElementById('btnRecalcularChegada');
+  if (b1) b1.addEventListener('click', () => { recalcAll(MIRRORS.CHEGADA); saveMirror(MIRRORS.CHEGADA); });
+  const b2 = document.getElementById('btnRecalcularSaida');
+  if (b2) b2.addEventListener('click', () => { recalcAll(MIRRORS.SAIDA); saveMirror(MIRRORS.SAIDA); });
+
+  // Autosave ao editar (cada espelho separadamente)
+  document.querySelectorAll('#sheetTableChegada input').forEach(input => {
+    input.addEventListener('input', () => { recalcAll(MIRRORS.CHEGADA); saveMirror(MIRRORS.CHEGADA); });
+  });
+  document.querySelectorAll('#sheetTableSaida input').forEach(input => {
+    input.addEventListener('input', () => { recalcAll(MIRRORS.SAIDA); saveMirror(MIRRORS.SAIDA); });
+  });
+
+  // Filtros relatorio
+  document.getElementById('btnAplicarFiltro').addEventListener('click', () => {
+    updateRelatorio({
+      dataDe: document.getElementById('fDataDe').value,
+      dataAte: document.getElementById('fDataAte').value,
+      placa: document.getElementById('fPlaca').value,
+      nf: document.getElementById('fNF').value
+    });
+  });
+
+  document.getElementById('btnLimparFiltro').addEventListener('click', () => {
+    document.getElementById('fDataDe').value = '';
+    document.getElementById('fDataAte').value = '';
+    document.getElementById('fPlaca').value = '';
+    document.getElementById('fNF').value = '';
+    updateRelatorio();
+  });
+
+
+  // Filtros do dashboard
+  const btnDF = document.getElementById('btnDashFiltrar');
+  const btnDL = document.getElementById('btnDashLimpar');
+  if (btnDF){
+    btnDF.addEventListener('click', ()=>{
+      DASH_FILTER = {
+        dataDe: (document.getElementById('dDataDe')||{}).value || '',
+        dataAte: (document.getElementById('dDataAte')||{}).value || '',
+        placa: (document.getElementById('dPlaca')||{}).value || '',
+        nf: (document.getElementById('dNF')||{}).value || ''
+      };
+      updateDashboard();
+    });
+  }
+  if (btnDL){
+    btnDL.addEventListener('click', ()=>{
+      const a = ['dDataDe','dDataAte','dPlaca','dNF'];
+      a.forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+      DASH_FILTER = { dataDe:'', dataAte:'', placa:'', nf:'' };
+      updateDashboard();
+    });
+  }
+
+  document.getElementById('btnExportPDF').addEventListener('click', exportPDF);
+  document.getElementById('btnExportXLSX').addEventListener('click', exportExcel);
+
+  // Filtros banco
+  document.getElementById('btnBancoFiltrar').addEventListener('click', () => {
+    updateBanco({
+      dataDe: document.getElementById('bDataDe').value,
+      dataAte: document.getElementById('bDataAte').value,
+      placa: document.getElementById('bPlaca').value,
+      nf: document.getElementById('bNF').value
+    });
+  });
+
+  document.getElementById('btnBancoLimpar').addEventListener('click', () => {
+    document.getElementById('bDataDe').value = '';
+    document.getElementById('bDataAte').value = '';
+    document.getElementById('bPlaca').value = '';
+    document.getElementById('bNF').value = '';
+    updateBanco();
+  });
+
+  document.getElementById('btnExportBackup').addEventListener('click', exportBackup);
+  document.getElementById('btnImportBackup').addEventListener('click', importBackup);
+
+  document.getElementById('fileImport').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event){
+      try {
+        const backup = JSON.parse(event.target.result);
+        if (backup.registros && Array.isArray(backup.registros)){
+          if (confirm(`Importar ${backup.registros.length} registros?`)){
+            const existentes = getTrips();
+            const ids = new Set(existentes.map(t=>t.id));
+            backup.registros.forEach(reg => { if (!ids.has(reg.id)) existentes.push(reg); });
+            const consolidados = mergeTripsUnique(existentes);
+            localStorage.setItem(CONFIG.STORAGE_KEYS.TRIPS, JSON.stringify(consolidados));
+            syncTripsArrayToCloud(consolidados);
+            updateDashboard(); updateRelatorio(); updateBanco();
+            showToast('Backup importado com sucesso!');
+          }
+        }
+      } catch(err){
+        alert('Erro: arquivo inválido');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Auto-save periodico dos dois espelhos
+  setInterval(() => { saveMirror(MIRRORS.CHEGADA); saveMirror(MIRRORS.SAIDA); }, 30000);
+
+
+  // Sincronização: digitou no Espelho de Chegada -> atualiza automaticamente no Espelho de Saída (campos específicos)
+  const SYNC_ADDRS = ['H65','I58','J15','L8','L52']; // data, placa, valor unit, pedido, nf
+  document.addEventListener('input', (ev)=>{
+    const td = ev.target.closest('#sheetTableChegada td[data-addr]');
+    if(!td) return;
+    const addr = td.getAttribute('data-addr');
+    if(!SYNC_ADDRS.includes(addr)) return;
+
+    // Copia valor para a mesma célula no espelho de SAÍDA (se existir input)
+    try{
+      const val = ev.target.value;
+      const tdS = document.querySelector('#sheetTableSaida td[data-addr="'+addr+'"]');
+      if(tdS){
+        const inpS = tdS.querySelector('input');
+        if(inpS){
+          inpS.value = val;
+          // dispara recalculo se necessário
+          recalcAll(MIRRORS.SAIDA);
+          saveMirror(MIRRORS.SAIDA);
+        }else{
+          // se for célula sem input (pouco provável), grava no modelo
+          setCellValue(MIRRORS.SAIDA, addr, val);
+          recalcAll(MIRRORS.SAIDA);
+          saveMirror(MIRRORS.SAIDA);
+        }
+      }
+    }catch(e){}
+  });
+
+  console.log('Sistema ESPELHO SENF V8 carregado com sucesso!');
+});
+</script>
+
+<script>
+/* ===== ABA 6 (NF Original) - Atualização automática a partir da Aba 1 (Chegada) =====
+   Regras (conforme seu pedido):
+   - Qtd (E15) -> Aba 6 QUANT (amarelo)
+   - Unit (J15) -> Aba 6 Valor Unitário (amarelo)
+   - Pedido (L8) -> Aba 6 Pedido (amarelo) + substitui no texto das Observações
+   - NF (L52) -> Aba 6 NF em Observações (2x) + Natureza da Operação (NF - xxxx)
+   - Data (H65) -> Aba 6 Datas (amarelo)
+*/
+(function(){
+  function q(sel, root=document){ return root.querySelector(sel); }
+  function qa(sel, root=document){ return Array.from(root.querySelectorAll(sel)); }
+
+  function getInputByAddr(addr){
+    // No seu espelho Chegada, os inputs ficam dentro do TD com data-addr="X"
+    const td = q('#sheetTableChegada td[data-addr="'+addr+'"]');
+    if(!td) return null;
+    const inp = td.querySelector('input');
+    return inp || null;
+  }
+
+  function getValueByAddr(addr){
+    const inp = getInputByAddr(addr);
+    if(!inp) return '';
+    return (inp.value ?? '').toString().trim();
+  }
+
+  function parseBRNumber(s){
+    if(s==null) return 0;
+    let t = (''+s).trim();
+    if(!t) return 0;
+    // aceita "3.82" ou "3,82" ou "R$ 3,82" ou "1.234,56" ou "1.001"
+    t = t.replace(/R\$\s*/g,'').replace(/\s+/g,'');
+    // mantém apenas dígitos e separadores
+    t = t.replace(/[^0-9.,-]/g,'');
+    if(!t) return 0;
+
+    // Se tiver vírgula, assume vírgula como decimal e ponto como milhar
+    if(t.includes(',')){
+      t = t.replace(/\./g,'').replace(/,/g,'.');
+      const n = Number(t);
+      return isFinite(n) ? n : 0;
+    }
+
+    // Sem vírgula:
+    // - Se for agrupamento de milhar com pontos (ex: 1.001 / 12.345 / 1.234.567), remove pontos
+    if(/^[-]?\d{1,3}(\.\d{3})+$/.test(t)){
+      const n = Number(t.replace(/\./g,''));
+      return isFinite(n) ? n : 0;
+    }
+
+    // - Caso seja decimal com ponto (ex: 3.82), usa direto
+    if(/^[-]?\d+(\.\d+)?$/.test(t)){
+      const n = Number(t);
+      return isFinite(n) ? n : 0;
+    }
+
+    // Caso restante: remove pontos e tenta converter
+    const n = Number(t.replace(/\./g,''));
+    return isFinite(n) ? n : 0;
+  }
+
+  function formatBR(n, dec=2){
+    try{
+      return n.toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+    }catch(e){
+      // fallback simples
+      const fixed = (Math.round(n * (10**dec)) / (10**dec)).toFixed(dec);
+      return fixed.replace('.',',');
+    }
+  }
+
+  function extractNFNumber(raw){
+    // raw pode ser "NF - 92.141" ou "92.141"
+    const t = (raw||'').toString();
+    const m = t.match(/(\d{1,3}(?:\.\d{3})*|\d+)/);
+    return m ? m[0] : '';
+  }
+
+  function setText(key, val){
+    qa('[data-nf6="'+key+'"]').forEach(el => el.textContent = val);
+  }
+
+  window.nf6_atualizar = function(){
+    const pedido = getValueByAddr('L8'); // editável
+    const qtdRaw = getValueByAddr('E15');
+    const unitRaw = getValueByAddr('J15');
+    const nfRaw  = getValueByAddr('L52'); // "NF - 92.141"
+    const dataRaw = getValueByAddr('H65'); // input date "2025-08-15"
+
+    // Diferença (Saída - Chegada) em kg para preencher QUANT na NF original
+    let diffKg = null;
+    try{
+      if (typeof getCellValue === 'function' && typeof MIRRORS !== 'undefined'){
+        const ps = parseFloat((getCellValue(MIRRORS.SAIDA,'J62')||'0').toString().replace(',', '.')) || 0;
+        const pc = parseFloat((getCellValue(MIRRORS.CHEGADA,'L62')||'0').toString().replace(',', '.')) || 0;
+        diffKg = ps - pc;
+      }
+    }catch(e){ diffKg = null; }
+
+    const nfNum = extractNFNumber(nfRaw) || extractNFNumber((q('#sheetTableChegada input.cell-input')||{}).value);
+
+    const qtd = parseBRNumber(qtdRaw);
+    const unit = parseBRNumber(unitRaw);
+    // Quantidade na NF (amarelo): usa a DIFERENÇA (Saída - Chegada) quando existir, senão usa E15
+    const qtdNFText = (diffKg!=null && isFinite(diffKg)) ? formatBR(Math.abs(diffKg), 0) : ((qtdRaw||'').toString().includes(',') ? qtdRaw : formatBR(qtd, 0));
+    const qtdNFNum = parseBRNumber(qtdNFText);
+    // Total deve ser QUANTIDADE (NF) × UNIT
+    const total = qtdNFNum * unit;
+
+    // Formatações
+    const qtdFmt = qtdNFText;
+    const unitFmt = (unitRaw||'').toString().includes(',') ? unitRaw.replace('.',',') : formatBR(unit, 2);
+    const totalFmt = formatBR(total, 2);
+
+    // Data (dd/mm/aaaa)
+    let dataFmt = '';
+    if(dataRaw){
+      const d = new Date(dataRaw + 'T00:00:00');
+      if(!isNaN(d.getTime())){
+        const dd = String(d.getDate()).padStart(2,'0');
+        const mm = String(d.getMonth()+1).padStart(2,'0');
+        const yyyy = d.getFullYear();
+        dataFmt = `${dd}/${mm}/${yyyy}`;
+      }
+    }
+
+    // Observações fixas substituindo pedido e nf (2x)
+    const obsBase =
+`Devolução parcial da linha 10 do pedido ${pedido} e devolução parcial da NF - ${nfNum}, devido a faturamento ser maior do que fornecido conforme de acordo do Srta. Thais Santos da empresa Orica.
+Referente as NF's - ${nfNum}`;
+
+    setText('pedido', pedido || '—');
+    setText('quantidade', (qtdFmt || '—'));
+    setText('unit', (unitFmt || '—'));
+    setText('total', (totalFmt || '—'));
+    setText('total2', (totalFmt || '—'));
+    setText('pesoBruto', (qtdFmt || '—'));
+    setText('pesoLiquido', (qtdFmt || '—'));
+    setText('data', dataFmt || '—');
+    setText('data2', dataFmt || '—');
+
+    // Natureza NF (amarelo)
+    const nfNaturezaEl = q('[data-nf6="nfNatureza"]');
+    if(nfNaturezaEl) nfNaturezaEl.textContent = `NF - ${nfNum || '—'}`;
+
+    // Observações
+    const obsEl = q('[data-nf6="obs"]');
+    if(obsEl) obsEl.textContent = obsBase;
+  };
+
+  // Solicitante / Aprovador: fixo por padrão, mas editável e salvo no navegador
+  function nf6_loadAssinaturas(){
+    try{
+      const sol  = localStorage.getItem('SENF_NF6_SOLICITANTE');
+      const apr  = localStorage.getItem('SENF_NF6_APROVADOR');
+      const comp = localStorage.getItem('SENF_NF6_COMPRADOR');
+
+      const elSol  = q('[data-nf6-edit="solicitante"]');
+      const elApr  = q('[data-nf6-edit="aprovador"]');
+      const elComp = q('[data-nf6-edit="comprador"]');
+
+      if (elSol && sol)  elSol.textContent  = sol;
+      if (elApr && apr)  elApr.textContent  = apr;
+      if (elComp && comp) elComp.textContent = comp;
+    }catch(e){}
+  }
+  function nf6_bindAssinaturas(){
+    const elSol  = q('[data-nf6-edit="solicitante"]');
+    const elApr  = q('[data-nf6-edit="aprovador"]');
+    const elComp = q('[data-nf6-edit="comprador"]');
+
+    if (elSol){
+      const save = ()=>{ try{ localStorage.setItem('SENF_NF6_SOLICITANTE', (elSol.textContent||'').trim()); }catch(e){} };
+      elSol.addEventListener('input', save);
+      elSol.addEventListener('blur', save);
+    }
+    if (elApr){
+      const save = ()=>{ try{ localStorage.setItem('SENF_NF6_APROVADOR', (elApr.textContent||'').trim()); }catch(e){} };
+      elApr.addEventListener('input', save);
+      elApr.addEventListener('blur', save);
+    }
+    if (elComp){
+      const save = ()=>{ try{ localStorage.setItem('SENF_NF6_COMPRADOR', (elComp.textContent||'').trim()); }catch(e){} };
+      elComp.addEventListener('input', save);
+      elComp.addEventListener('blur', save);
+    }
+  }
+
+  // Exportação PDF A4 (Aba 6)
+  window.nf6_exportarPDF = async function(){
+    try{
+      if(typeof html2canvas === 'undefined' || !window.jspdf){
+        alert('Bibliotecas de exportação não carregadas (html2canvas/jspdf).');
+        return;
+      }
+      const area = document.getElementById('nfOriginalArea');
+      if(!area){ alert('Área da NF não encontrada.'); return; }
+
+      // garante atualizado
+      nf6_atualizar();
+
+      const canvas = await html2canvas(area, {scale: 2, useCORS:true, backgroundColor:'#ffffff'});
+      const imgData = canvas.toDataURL('image/png');
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p','mm','a4');
+
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+
+      // Ajuste proporcional para caber em 1 página A4
+      const imgW = pageW;
+      const imgH = canvas.height * imgW / canvas.width;
+
+      let y = 0;
+      if(imgH <= pageH){
+        y = (pageH - imgH) / 2;
+        pdf.addImage(imgData, 'PNG', 0, y, imgW, imgH);
+      }else{
+        // se ficar maior, reduz um pouco para caber
+        const scale = pageH / imgH;
+        const newW = imgW * scale;
+        const newH = imgH * scale;
+        const x = (pageW - newW)/2;
+        pdf.addImage(imgData, 'PNG', x, 0, newW, newH);
+      }
+
+      const nf = extractNFNumber(getValueByAddr('L52')) || 'NF';
+      pdf.save(`Solicitacao_NF_${nf}.pdf`);
+    }catch(err){
+      console.error(err);
+      alert('Falha ao gerar PDF. Veja o console.');
+    }
+  };
+
+  // Exportação Excel com imagem (espelhado) usando ExcelJS + FileSaver
+  window.nf6_exportarExcelImagem = async function(){
+    try{
+      if(typeof ExcelJS === 'undefined' || typeof saveAs === 'undefined'){
+        alert('ExcelJS/FileSaver não carregados.');
+        return;
+      }
+      const area = document.getElementById('nfOriginalArea');
+      if(!area){ alert('Área da NF não encontrada.'); return; }
+
+      nf6_atualizar();
+
+      const canvas = await html2canvas(area, {scale: 2, useCORS:true, backgroundColor:'#ffffff'});
+      const dataUrl = canvas.toDataURL('image/png');
+
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('NF Original');
+
+      // Inserir imagem ocupando a planilha
+      const imageId = wb.addImage({ base64: dataUrl, extension: 'png' });
+
+      // Ajuste de tamanho (aprox) - faz caber como “folha”
+      ws.getColumn(1).width = 2;
+      ws.getRow(1).height = 10;
+
+      ws.addImage(imageId, {
+        tl: { col: 0, row: 0 },
+        ext: { width: Math.min(900, canvas.width), height: Math.min(1200, canvas.height) }
+      });
+
+      const buf = await wb.xlsx.writeBuffer();
+      const nf = extractNFNumber(getValueByAddr('L52')) || 'NF';
+      saveAs(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), `Solicitacao_NF_${nf}.xlsx`);
+    }catch(err){
+      console.error(err);
+      alert('Falha ao exportar Excel. Veja o console.');
+    }
+  };
+
+
+  // Exportação Excel REAL (editável) da Aba 6 (clonando a tabela do papel) usando ExcelJS
+  // - Mantém texto, merges (colspan/rowspan), bordas e destaques (amarelo/bold/alinhamento)
+  window.nf6_exportarExcelEditavel = async function(){
+    try{
+      if(typeof ExcelJS === 'undefined' || typeof saveAs === 'undefined'){
+        alert('ExcelJS/FileSaver não carregados.');
+        return;
+      }
+
+      const table = document.querySelector('#nfOriginalArea table');
+      if(!table){ alert('Tabela da NF (Aba 6) não encontrada.'); return; }
+
+      nf6_atualizar();
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = 'ESPELHO SENF';
+      wb.created = new Date();
+
+      const ws = wb.addWorksheet('NF Original (Editável)', {
+        properties: { defaultRowHeight: 18 }
+      });
+
+      // Colunas: a tabela tem 12 colunas fixas
+      const colCount = 12;
+      const defaultWidths = [6, 18, 8, 10, 14, 14, 14, 14, 12, 12, 12, 14];
+      for(let c=1;c<=colCount;c++){
+        ws.getColumn(c).width = defaultWidths[c-1] || 12;
+      }
+
+      // Helpers
+      const THIN = {style:'thin', color:{argb:'FF000000'}};
+      const BORDER_ALL = {top:THIN,left:THIN,bottom:THIN,right:THIN};
+
+      function cleanText(s){
+        return (s||'').replace(/\u00A0/g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/[ \t]{2,}/g,' ').trim();
+      }
+      function isBoldCell(td){
+        const cls = td.className || '';
+        const fw = (td.style && td.style.fontWeight) ? String(td.style.fontWeight) : '';
+        return /\bbold\b/.test(cls) || fw === '700' || fw === '800' || fw === '900';
+      }
+      function fontSizeFor(td){
+        const cls = td.className || '';
+        if(/\btitle\b/.test(cls)) return 14;
+        if(/\bbig\b/.test(cls)) return 12;
+        if(/\bsmall\b/.test(cls)) return 10;
+        return 11;
+      }
+      function alignFor(td){
+        const cls = td.className || '';
+        if(/\bright\b/.test(cls)) return 'right';
+        if(/\bcenter\b/.test(cls)) return 'center';
+        return 'left';
+      }
+      function needsYellow(td){
+        const cls = td.className || '';
+        if(/\byellow\b/.test(cls)) return true;
+        // Também pega spans internos, se existir
+        return !!td.querySelector('.yellow');
+      }
+
+      // Mapeamento com respeito a merges (colspan/rowspan)
+      const grid = []; // grid[r][c] = true se ocupado
+      function nextFreeCol(r, startC){
+        let c = startC;
+        while(grid[r] && grid[r][c]) c++;
+        return c;
+      }
+      function mark(r, c, rs, cs){
+        for(let rr=r; rr<r+rs; rr++){
+          if(!grid[rr]) grid[rr]=[];
+          for(let cc=c; cc<c+cs; cc++){
+            grid[rr][cc]=true;
+          }
+        }
+      }
+
+      const trs = Array.from(table.querySelectorAll('tr'));
+      let excelRow = 1;
+
+      for(const tr of trs){
+        const tds = Array.from(tr.children).filter(el => el.tagName === 'TD' || el.tagName === 'TH');
+        if(tds.length===0){ excelRow++; continue; }
+
+        let excelCol = 1;
+        for(const td of tds){
+          const rs = parseInt(td.getAttribute('rowspan') || '1', 10);
+          const cs = parseInt(td.getAttribute('colspan') || '1', 10);
+
+          excelCol = nextFreeCol(excelRow, excelCol);
+
+          const cell = ws.getCell(excelRow, excelCol);
+
+          // Valor
+          const raw = cleanText(td.innerText);
+          cell.value = raw || '';
+
+          // Estilo base
+          cell.border = BORDER_ALL;
+          cell.alignment = { vertical:'middle', horizontal: alignFor(td), wrapText: true };
+          cell.font = { name:'Courier New', size: fontSizeFor(td), bold: isBoldCell(td) };
+
+          if(needsYellow(td)){
+            cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF3A6'} };
+          }
+
+          // Merges
+          if(rs>1 || cs>1){
+            ws.mergeCells(excelRow, excelCol, excelRow+rs-1, excelCol+cs-1);
+          }
+
+          // Ajuste de altura (tenta ficar “parecido” com o papel)
+          const rowObj = ws.getRow(excelRow);
+          const cls = td.className || '';
+          if(/\btitle\b/.test(cls)) rowObj.height = Math.max(rowObj.height||0, 28);
+          if(/\bobs\b/.test(cls)) rowObj.height = Math.max(rowObj.height||0, 70);
+          if(/\bpad8\b/.test(cls) && (raw||'').length > 80) rowObj.height = Math.max(rowObj.height||0, 140);
+          if(raw==='' && td.getAttribute('style') && /height:\s*18px/i.test(td.getAttribute('style'))) rowObj.height = Math.max(rowObj.height||0, 18);
+
+          mark(excelRow, excelCol, rs, cs);
+          excelCol += cs;
+        }
+        excelRow++;
+      }
+
+      
+      // Garantia: se a seção "Natureza da Operação" não ficar visível/gerada (ex.: diferenças de render),
+      // adiciona ao final em formato 100% editável, mantendo o restante intacto.
+      let foundNatureza = false;
+      try{
+        ws.eachRow({ includeEmpty: false }, (row) => {
+          row.eachCell({ includeEmpty: false }, (cell) => {
+            const v = (cell.value ?? '').toString();
+            if(v.includes('Natureza da Operação')) foundNatureza = true;
+          });
+        });
+      }catch(e){ foundNatureza = false; }
+
+      if(!foundNatureza){
+        const naturezaNF = (document.querySelector('[data-nf6="nfNatureza"]')?.innerText || '').trim() || 'NF - —';
+        const rows = [
+          'Natureza da Operação:',
+          '( ) Remessa para orçamento/conserto/reparo',
+          '( ) Remessa para industrialização',
+          '( ) Remessa para na análise',
+          '( ) Remessa de amostra',
+          '( ) Remessa de modelo/gabarito',
+          '( ) Remessa para recuperação em garantia',
+          '( ) Doações',
+          '( ) Transferência de material de uso e consumo',
+          '( ) Transferência de ativo fixo com menos de um ano',
+          '( ) Transferência de ativo fixo com mais de um ano',
+          '( ) Vendas de sucata',
+          '( ) Vendas de materiais diversos',
+          `( X ) Devolução : Informar nº da Nota Fiscal de origem → ${naturezaNF}`,
+          '( ) Outros (especificar):'
+        ];
+
+        // Espaço e bloco
+        ws.addRow([]);
+        for(const line of rows){
+          const r = ws.addRow([line]);
+          // ocupa a largura toda (12 colunas)
+          ws.mergeCells(r.number, 1, r.number, 12);
+          const c = ws.getCell(r.number, 1);
+          c.border = BORDER_ALL;
+          c.alignment = { vertical:'middle', horizontal:'left', wrapText:true };
+          c.font = { name:'Courier New', size: 11, bold: line.startsWith('Natureza da Operação') };
+          if(line.startsWith('( X ) Devolução')){
+            c.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF3A6'} };
+          }
+          ws.getRow(r.number).height = line.startsWith('Natureza da Operação') ? 18 : 18;
+        }
+      }
+
+// “A4” (opcional) - ajuda na impressão
+      ws.pageSetup.paperSize = 9; // A4
+      ws.pageSetup.orientation = 'portrait';
+      ws.pageSetup.fitToPage = true;
+      ws.pageSetup.fitToWidth = 1;
+      ws.pageSetup.fitToHeight = 1;
+
+      const buf = await wb.xlsx.writeBuffer();
+      const nf = extractNFNumber(getValueByAddr('L52')) || 'NF';
+      saveAs(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), `Solicitacao_NF_${nf}_EDITAVEL.xlsx`);
+    }catch(err){
+      console.error(err);
+      alert('Falha ao exportar Excel editável. Veja o console.');
+    }
+  };
+
+
+  // Atualiza automaticamente quando trocar para Aba 6
+  document.addEventListener('click', (ev)=>{
+    const btn = ev.target.closest('[data-bs-target="#tabNFOriginal"]');
+    if(btn){
+      setTimeout(()=>{ try{ nf6_loadAssinaturas(); nf6_bindAssinaturas(); nf6_atualizar(); }catch(e){} }, 80);
+    }
+  });
+
+  // Também atualiza ao digitar nos campos da Aba 1
+  document.addEventListener('input', (ev)=>{
+    const td = ev.target.closest('#sheetTableChegada td[data-addr]');
+    if(!td) return;
+    const addr = td.getAttribute('data-addr');
+    if(['L8','E15','J15','L52','H65'].includes(addr)){
+      try{ nf6_atualizar(); }catch(e){}
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
