@@ -10,8 +10,10 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- Firebase unificado na versão 10.12.5 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <style>
   :root {
     --primary: #1a56db;
@@ -2631,12 +2633,16 @@ Referente as NF's - ${nfNum}`;
 
 })();
 </script>
-<!-- SENSOR NAZA PORTAL - FISCAL SENF (CORRIGIDO) -->
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
+<!-- SENSOR NAZA PORTAL - FISCAL SENF (CORRIGIDO) - Usando Firebase já carregado -->
 <script>
 (function () {
+  // Firebase já está carregado na versão 10.12.5 com todos os módulos
+  if (typeof firebase === 'undefined') {
+    console.error('Firebase não carregado');
+    return;
+  }
+
   const firebaseConfig = {
     apiKey: "AIzaSyDneReMjO78JqJ-LvmSTiQqUMkxT97H6JE",
     authDomain: "naza-auditoria-hub.firebaseapp.com",
@@ -2644,8 +2650,15 @@ Referente as NF's - ${nfNum}`;
     projectId: "naza-auditoria-hub"
   };
 
-  const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
+  // Inicializa com um nome diferente para não conflitar com a app principal
+  let app;
+  try {
+    app = firebase.app('naza-auditoria');
+  } catch {
+    app = firebase.initializeApp(firebaseConfig, 'naza-auditoria');
+  }
+  
+  const db = firebase.database(app);
 
   const SISTEMA_ID = "senf";
 
@@ -2679,20 +2692,12 @@ Referente as NF's - ${nfNum}`;
     return {
       sistema: SISTEMA_ID,
       timestamp: Date.now(),
-
-      /* padrão do portal:
-         valores[0] = gauge
-         valores[1] = V1
-         valores[2] = V2
-         valores[3] = V3
-      */
       valores: [
         Number(percentual.toFixed(1)),
         viagens,
         saida,
         chegada
       ],
-
       detalhes: {
         viagens,
         saida,
@@ -2705,7 +2710,6 @@ Referente as NF's - ${nfNum}`;
 
   function enviar() {
     const payload = extrairDados();
-
     db.ref("sensores/" + SISTEMA_ID).set(payload)
       .then(() => {
         console.log("✅ [SENF] ONLINE:", payload);
