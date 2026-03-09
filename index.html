@@ -10,11 +10,12 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 <!-- Firebase unificado na versão 10.12.5 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-  
+
 <!-- INICIALIZAÇÃO DO FIREBASE PRINCIPAL -->
 <script>
   // Inicialização do Firebase principal para o espelho SENF
@@ -33,6 +34,7 @@
     console.log('Firebase principal inicializado');
   }
 </script>
+
 <style>
   :root {
     --primary: #1a56db;
@@ -1314,8 +1316,8 @@ async function initFirebaseAuto(){
     return false;
   }
   try {
-    if (!firebase.apps.length) FIREBASE_APP = firebase.initializeApp(CONFIG.FIREBASE.firebaseConfig);
-    else FIREBASE_APP = firebase.app();
+    // Firebase já foi inicializado no início do arquivo
+    FIREBASE_APP = firebase.app();
     FIRESTORE_DB = firebase.firestore();
     FIREBASE_READY = true;
     await ensureFirestoreStructure();
